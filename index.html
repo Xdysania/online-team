@@ -438,6 +438,137 @@
       gap: 8px;
     }
 
+    .dps-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .dps-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dps-head h2 {
+      flex: 0 0 auto;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dps-line {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .dps-line.is-muted { color: var(--muted); }
+    .dps-line.is-alert { color: #8f2d2d; }
+
+    .dps-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dps-bar {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dps-bar-name,
+    .dps-bar-time {
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .dps-bar-time {
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .dps-bar.is-over .dps-bar-time { color: #8f2d2d; }
+
+    .dps-track {
+      height: 14px;
+      overflow: hidden;
+      border-radius: 7px;
+      background: #eef1f4;
+    }
+
+    .dps-fill {
+      display: flex;
+      height: 100%;
+    }
+
+    .dps-seg { display: block; height: 100%; }
+    .dps-seg.is-statue { background: #0059ef; }
+    .dps-seg.is-body { background: #9bbcf5; }
+    .dps-bar.is-apple .dps-seg.is-statue { background: #0f8a5f; }
+    .dps-bar.is-apple .dps-seg.is-body { background: #8fd0b4; }
+    .dps-bar.is-over .dps-seg.is-statue { background: #8f2d2d; }
+    .dps-bar.is-over .dps-seg.is-body { background: #d7a3a3; }
+
+    .dps-legend {
+      display: flex;
+      gap: 12px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .dps-legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+      border-radius: 2px;
+      background: #0059ef;
+    }
+
+    .dps-legend i.is-body { background: #9bbcf5; }
+
+    .dps-targets {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .dps-target {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .dps-target span {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .dps-target-track {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 3px;
+      background: #eef1f4;
+    }
+
+    .dps-target-fill {
+      height: 100%;
+      background: #0059ef;
+    }
+
     .boss-grid,
     .team-grid {
       display: grid;
@@ -539,6 +670,12 @@
       white-space: nowrap;
     }
 
+    .timer-btn.is-hold {
+      border-color: #c2410c;
+      background: #fff4ed;
+      color: #9a3412;
+    }
+
     .timer-btn.is-running {
       border-color: var(--brand);
       color: var(--brand);
@@ -565,6 +702,7 @@
     @media (max-width: 680px) {
       .page { padding: 16px 12px 32px; }
       .board { grid-template-columns: 1fr; }
+      .dps-targets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -585,6 +723,7 @@
         <p class="panel-note">输入角色名后，框右侧会出现勾。点勾或回车会向 L 服查询。名字留空时，用职业下拉标明这个空位需要什么角色。</p>
         <div class="actions">
           <span class="status" id="status" aria-live="polite"></span>
+          <button type="button" id="refresh-roster" title="重新向 L 服查询已填写的角色">刷新人员</button>
           <button type="button" id="auto-group">自动分组</button>
           <button type="button" id="shuffle">随机分组</button>
           <button type="button" id="reset">恢复初始</button>
@@ -594,7 +733,7 @@
     </section>
     <section class="page-panel" id="panel-timer" data-panel="timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
       <div class="panel-head">
-        <p class="panel-note">点一下开始倒计时。雕像各自独立。dp 是 ≤60% 的 300 秒，dp低 是 ≤30% 的 180 秒。左人只有前摇，没有冷却。</p>
+        <p class="panel-note">点一下同时开始。续是效果还剩多久，冷是冷却。驱散、治疗、吹哨没有持续时间。dp 是 ≤60% 的 300 秒，dp低 是 ≤30% 的 180 秒。左人只有前摇。本体音符只有 10 秒诱惑。</p>
       </div>
       <div id="timers"></div>
     </section>
@@ -656,6 +795,7 @@
 
     /** @type {Record<string, number>} 同一行只认最后一次查询 */
     const lookupToken = {};
+    let avatarStamp = "";
 
     /**
      * 满级关键技能。
@@ -673,38 +813,39 @@
     };
 
     /**
-     * 品克缤有冷却的威胁技能，按雕像分开，各自计时。
-     * 数字来自攻略技能表。只有前摇、没有冷却的不在这里。
+     * 品克缤威胁技能，按雕像分开，各自计时。
+     * 数字来自攻略技能表。seconds 是冷却，hold 是效果持续时间。
      * 左鸟三种反伤互相独立。驱散分两档：dp 为 ≤60% 的 300 秒，dp低 为 ≤30% 的 180 秒。
+     * 驱散、治疗、吹哨、放逐没有固定持续时间。本体音符只有诱惑时间，没有冷却。
      */
     const BOSS_GROUPS = [
       {
         id: "hugin",
         name: "左鸟",
         skills: [
-          { id: "mdr", label: "魔反", seconds: 80, title: "魔法反伤，80 秒，100% 血就有" },
-          { id: "wdr", label: "物反", seconds: 45, title: "物理反伤，45 秒，≤95%" },
-          { id: "ddr", label: "双反", seconds: 60, title: "双反伤，60 秒，≤90%。三种反伤各自独立" },
-          { id: "seal", label: "封印", seconds: 25, title: "封印，25 秒" },
-          { id: "weak", label: "虚弱", seconds: 45, title: "虚弱，45 秒" }
+          { id: "mdr", label: "魔反", seconds: 80, hold: 20, title: "魔法反伤持续 20 秒，冷却 80 秒，100% 血就有" },
+          { id: "wdr", label: "物反", seconds: 45, hold: 20, title: "物理反伤持续 20 秒，冷却 45 秒，≤95%" },
+          { id: "ddr", label: "双反", seconds: 60, hold: 20, title: "双反伤持续 20 秒，冷却 60 秒，≤90%。三种反伤各自独立" },
+          { id: "seal", label: "封印", seconds: 25, hold: 30, title: "封印持续 30 秒，冷却 25 秒。冷却转好时封印可能还在" },
+          { id: "weak", label: "虚弱", seconds: 45, hold: 30, title: "虚弱持续 30 秒，冷却 45 秒" }
         ]
       },
       {
         id: "munin",
         name: "右鸟",
         skills: [
-          { id: "walk", label: "左走", seconds: 40, title: "向左走诱惑，40 秒，100% 血，前 10 人" },
-          { id: "ljump", label: "左跳", seconds: 40, title: "向左跳诱惑，40 秒，≤80%，前 15 人" },
-          { id: "rjump", label: "右跳", seconds: 40, title: "向右跳诱惑，40 秒，≤60%，前 15 人" },
-          { id: "banish", label: "放逐", seconds: 50, title: "放逐，50 秒" },
-          { id: "weak", label: "虚弱", seconds: 45, title: "虚弱，45 秒" }
+          { id: "walk", label: "左走", seconds: 40, hold: 10, title: "向左走诱惑持续 10 秒，冷却 40 秒，100% 血，前 10 人" },
+          { id: "ljump", label: "左跳", seconds: 40, hold: 30, title: "向左跳诱惑持续 30 秒，冷却 40 秒，≤80%，前 15 人" },
+          { id: "rjump", label: "右跳", seconds: 40, hold: 30, title: "向右跳诱惑持续 30 秒，冷却 40 秒，≤60%，前 15 人" },
+          { id: "banish", label: "放逐", seconds: 50, title: "放逐，冷却 50 秒" },
+          { id: "weak", label: "虚弱", seconds: 45, hold: 30, title: "不能跳，持续 30 秒，冷却 45 秒" }
         ]
       },
       {
         id: "rex",
         name: "右人",
         skills: [
-          { id: "confuse", label: "混乱", seconds: 60, title: "混乱，60 秒" },
+          { id: "confuse", label: "混乱", seconds: 60, hold: 15, title: "操作反向持续 15 秒，冷却 60 秒" },
           { id: "dp", label: "dp", seconds: 300, title: "驱散，300 秒，≤60%" },
           { id: "dp30", label: "dp低", seconds: 180, title: "驱散，180 秒，≤30%" }
         ]
@@ -713,22 +854,23 @@
         id: "ariel",
         name: "中间",
         skills: [
-          { id: "wcancel", label: "物取", seconds: 60, title: "武器取消，60 秒，≤99%" },
-          { id: "mcancel", label: "魔取", seconds: 60, title: "魔法取消，60 秒，≤99%" },
-          { id: "poison", label: "毒", seconds: 40, title: "毒云，40 秒" },
+          { id: "wcancel", label: "物取", seconds: 60, hold: 40, title: "武器取消，物理无效持续 40 秒，冷却 60 秒，≤99%" },
+          { id: "mcancel", label: "魔取", seconds: 60, hold: 40, title: "魔法取消，魔法无效持续 40 秒，冷却 60 秒，≤99%" },
+          { id: "poison", label: "毒", seconds: 40, hold: 20, title: "毒云持续 20 秒，冷却 40 秒" },
           { id: "heal", label: "治疗", seconds: 30, title: "治疗雕像，30 秒，+20 万 HP" },
           { id: "dp", label: "dp", seconds: 300, title: "驱散，300 秒，≤60%" },
           { id: "dp30", label: "dp低", seconds: 180, title: "驱散，180 秒，≤30%" },
-          { id: "zombie", label: "zombie", seconds: 120, title: "僵尸化，2 分钟" }
+          { id: "zombie", label: "zombie", seconds: 120, hold: 60, title: "僵尸化持续 60 秒，冷却 2 分钟" }
         ]
       },
       {
         id: "body",
         name: "本体",
         skills: [
-          { id: "dr", label: "dr", seconds: 60, title: "双反伤，60 秒，≤90%" },
+          { id: "dr", label: "dr", seconds: 60, hold: 20, title: "双反伤持续 20 秒，冷却 60 秒，≤90%" },
           { id: "whistle", label: "吹哨", seconds: 60, title: "吹哨召 12 只小豆，60 秒，≤80%" },
-          { id: "zombie", label: "zombie", seconds: 120, title: "绿骷髅僵尸化，2 分钟" }
+          { id: "note", label: "音符", seconds: 0, hold: 10, title: "向左跳诱惑持续 10 秒。只有前摇，没有冷却" },
+          { id: "zombie", label: "zombie", seconds: 120, hold: 60, title: "绿骷髅僵尸化持续 60 秒，冷却 2 分钟。动画后约 5 秒生效" }
         ]
       },
       {
@@ -747,11 +889,51 @@
     ];
 
     const TIMER_KEY = "online-team-timers-v1";
+    const DPS_KEY = "online-team-dps-v1";
+    /** 左人一只 3 亿。雕像合计 55.5 亿，打完这一只还剩 52.5 亿。本体 21 亿，物理伤害减半。 */
+    const LEFT_MAN_HP = 300000000;
+    const STATUE_LEFT_HP = 5250000000;
+    const BODY_HP = 2100000000;
+    const RAID_SECONDS = 90 * 60;
+    /**
+     * 战士按双手剑（Nise's Formula Compilation）：
+     * MAX = (力量 × 4.6 + 敏捷) × 武器攻击 / 100
+     * 苹果只加武器攻击 +100。力量会乘在吃之前和吃之后，比例里消掉，
+     * 个人伤害变成 (当前武器攻击 + 100) / 当前武器攻击。
+     *
+     * 攻击和力量取自正在打 30 人品克缤的 200 英雄日志（stringflow's journal）：
+     * 剑大约 135 攻以上，披风 13、手套 17、鞋 7，回响 +4% 武器攻击，怒火 30 级 +6。
+     * 他写 1 点武器攻击大约值 7 点力量，同期面板上限大约 13457。
+     * 代进公式，不吃苹果时大约 200 武器攻击、1400 力量。
+     * 200 加 100 是 300，物理个人大约 +50%。苹果只持续 10 分钟，过时回到原伤害。
+     * 同一人再吃不叠加。法师不吃苹果。
+     */
+    const APPLE_ATTACK = 100;
+    const APPLE_BASE_WATK = 200;
+    const APPLE_HERO_STR = 1400;
+    const APPLE_MULT = (APPLE_BASE_WATK + APPLE_ATTACK) / APPLE_BASE_WATK;
+    const APPLE_SECONDS = 10 * 60;
+    /** 站桩相对输出。用来把测到的总伤害分回每个人，掉线就扣掉他那一份。 */
+    const JOB_DPS = {
+      nl: { weight: 100, physical: true },
+      shad: { weight: 95, physical: true },
+      bm: { weight: 85, physical: true },
+      mm: { weight: 80, physical: true },
+      hero: { weight: 80, physical: true },
+      dk: { weight: 75, physical: true },
+      fp: { weight: 70, physical: false },
+      il: { weight: 70, physical: false },
+      bucc: { weight: 60, physical: true },
+      sair: { weight: 55, physical: true },
+      pal: { weight: 35, physical: true },
+      bs: { weight: 15, physical: false }
+    };
 
     /**
      * @typedef {Object} TimerRun
      * @property {number} startedAt
-     * @property {number} durationMs 倒计时总长；死亡和掉线为 0，表示正计时
+     * @property {number} durationMs 冷却倒计时总长；死亡和掉线为 0，表示正计时。没有冷却的技能也是 0
+     * @property {number} [holdMs] 效果持续时间。没有持续效果时为 0 或不写
      * @property {"down"|"up"} mode
      */
 
@@ -1461,6 +1643,762 @@
     }
 
     /**
+     * @param {number} seconds
+     * @returns {string}
+     */
+    function formatDuration(seconds) {
+      if (!isFinite(seconds) || seconds <= 0) return "—";
+      return formatClock(seconds * 1000);
+    }
+
+    /**
+     * @param {number} value 每秒伤害
+     * @returns {string}
+     */
+    function formatDps(value) {
+      const wan = value / 10000;
+      if (wan >= 100) return Math.round(wan) + " 万/秒";
+      if (wan >= 10) return wan.toFixed(1) + " 万/秒";
+      if (wan >= 1) return wan.toFixed(2) + " 万/秒";
+      return Math.round(value) + "/秒";
+    }
+
+    /**
+     * @param {string} short
+     * @returns {{weight: number, physical: boolean}}
+     */
+    function jobDpsProfile(short) {
+      return JOB_DPS[short] || { weight: 40, physical: true };
+    }
+
+    /**
+     * @returns {{runningSince: number, seconds: number, shares: Array<{id: string, label: string, short: string, weight: number, physical: boolean, dps: number}>}}
+     */
+    function loadDpsSample() {
+      const empty = { runningSince: 0, seconds: 0, shares: [] };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(DPS_KEY) || "null");
+        if (!parsed || typeof parsed !== "object") return empty;
+        return {
+          runningSince: parsed.runningSince || 0,
+          seconds: parsed.seconds || 0,
+          shares: Array.isArray(parsed.shares) ? parsed.shares : []
+        };
+      } catch (err) {
+        return empty;
+      }
+    }
+
+    /** @type {{runningSince: number, seconds: number, shares: Array<{id: string, label: string, short: string, weight: number, physical: boolean, dps: number}>}} */
+    let dpsSample = loadDpsSample();
+
+    /** @type {HTMLElement | null} */
+    let dpsRoot = null;
+
+    function saveDpsSample() {
+      localStorage.setItem(DPS_KEY, JSON.stringify(dpsSample));
+    }
+
+    /**
+     * 这个人现在是不是掉线。
+     * @param {string} memberId
+     * @returns {boolean}
+     */
+    function isMemberDc(memberId) {
+      return Boolean(timers[memberId + ":dc"]);
+    }
+
+    /**
+     * 计时页上有职业的人。测输出时按他们分摊。
+     * @returns {Array<{id: string, label: string, short: string}>}
+     */
+    function dpsRoster() {
+      const people = [];
+      groups.forEach((group, groupIndex) => {
+        group.members.forEach((member, memberIndex) => {
+          if (!member.job) return;
+          const style = jobStyle(member.job);
+          const named = member.lookup === "found" && member.name.trim() === member.confirmedName;
+          people.push({
+            id: member.id,
+            label: named ? member.confirmedName : (member.name.trim() || seatCode(groupIndex, memberIndex)),
+            short: style.short
+          });
+        });
+      });
+      return people;
+    }
+
+    /**
+     * 当前还在打的人，对雕像和本体各能打出多少。本体对物理只算一半。
+     * @param {Array<{id: string, physical: boolean, dps: number}>} shares
+     * @param {string[]} appleIds 吃了苹果的人
+     * @returns {{statue: number, body: number}}
+     */
+    function combatRates(shares, appleIds) {
+      const apples = new Set(appleIds);
+      let statue = 0;
+      let body = 0;
+      shares.forEach((share) => {
+        if (isMemberDc(share.id)) return;
+        const boosted = share.physical && apples.has(share.id) ? APPLE_MULT : 1;
+        statue += share.dps * boosted;
+        body += share.dps * (share.physical ? 0.5 : 1) * boosted;
+      });
+      return { statue: statue, body: body };
+    }
+
+    /**
+     * 打完这一只左人之后，雕像和本体各要多久。
+     * 苹果只在接下来的 10 分钟里提高伤害。先打雕像，本体在后面；
+     * 10 分钟如果跨过两段，后一段也吃得到剩下的时间。
+     * @param {Array<{id: string, physical: boolean, dps: number}>} shares
+     * @param {string[]} appleIds
+     * @returns {{statue: number, body: number, total: number}}
+     */
+    function projectClearPlan(shares, appleIds) {
+      const plain = combatRates(shares, []);
+      const boosted = combatRates(shares, appleIds);
+      const empty = { statue: Infinity, body: Infinity, total: Infinity };
+      if (plain.statue <= 0 || plain.body <= 0) return empty;
+      const phases = [
+        { hp: STATUE_LEFT_HP, plain: plain.statue, boosted: boosted.statue },
+        { hp: BODY_HP, plain: plain.body, boosted: boosted.body }
+      ];
+      let appleLeft = appleIds.length ? APPLE_SECONDS : 0;
+      const spent = [0, 0];
+      for (let i = 0; i < phases.length; i += 1) {
+        let hp = phases[i].hp;
+        if (appleLeft > 0) {
+          const rate = phases[i].boosted;
+          if (rate <= 0) return empty;
+          const burst = rate * appleLeft;
+          if (burst >= hp) {
+            const used = hp / rate;
+            spent[i] += used;
+            appleLeft -= used;
+            hp = 0;
+          } else {
+            spent[i] += appleLeft;
+            hp -= burst;
+            appleLeft = 0;
+          }
+        }
+        if (hp > 0) {
+          if (phases[i].plain <= 0) return empty;
+          spent[i] += hp / phases[i].plain;
+        }
+      }
+      return { statue: spent[0], body: spent[1], total: spent[0] + spent[1] };
+    }
+
+    /**
+     * @param {Array<{id: string, physical: boolean, dps: number}>} shares
+     * @param {string[]} appleIds
+     * @returns {number}
+     */
+    function projectClearSeconds(shares, appleIds) {
+      return projectClearPlan(shares, appleIds).total;
+    }
+
+    /**
+     * 从输出最高的物理职业开始，看要几个人吃苹果才能压进 90 分钟。
+     * @param {Array<{id: string, label: string, physical: boolean, dps: number}>} shares
+     * @returns {{count: number, names: string[], ids: string[], seconds: number, capped: boolean}}
+     */
+    function applesNeeded(shares) {
+      const online = shares.filter((share) => share.physical && !isMemberDc(share.id)).sort((a, b) => b.dps - a.dps);
+      const chosen = [];
+      let seconds = projectClearSeconds(shares, []);
+      if (seconds <= RAID_SECONDS) return { count: 0, names: [], ids: [], seconds: seconds, capped: false };
+      for (let i = 0; i < online.length; i += 1) {
+        chosen.push(online[i]);
+        seconds = projectClearSeconds(shares, chosen.map((person) => person.id));
+        if (seconds <= RAID_SECONDS) break;
+      }
+      return {
+        count: chosen.length,
+        names: chosen.map((person) => person.label),
+        ids: chosen.map((person) => person.id),
+        seconds: seconds,
+        capped: seconds > RAID_SECONDS
+      };
+    }
+
+    function startDpsSample() {
+      dpsSample.runningSince = Date.now();
+      saveDpsSample();
+      paintDps();
+    }
+
+    function finishDpsSample() {
+      if (!dpsSample.runningSince) return;
+      const seconds = Math.max(1, (Date.now() - dpsSample.runningSince) / 1000);
+      const present = dpsRoster().filter((person) => !isMemberDc(person.id));
+      const weighted = present.map((person) => Object.assign({}, person, jobDpsProfile(person.short)));
+      const totalWeight = weighted.reduce((sum, person) => sum + person.weight, 0);
+      const fullDps = LEFT_MAN_HP / seconds;
+      dpsSample.runningSince = 0;
+      dpsSample.seconds = seconds;
+      dpsSample.shares = totalWeight ? weighted.map((person) => ({
+        id: person.id,
+        label: person.label,
+        short: person.short,
+        weight: person.weight,
+        physical: person.physical,
+        dps: fullDps * person.weight / totalWeight
+      })) : [];
+      saveDpsSample();
+      paintDps();
+    }
+
+    /**
+     * 苹果加成的说明。战士双手剑公式，武器攻击和力量来自品克缤英雄的论坛日志。
+     * @returns {string}
+     */
+    function appleAssumptionNote() {
+      const pct = Math.round((APPLE_ATTACK / APPLE_BASE_WATK) * 100);
+      return "战士双手剑：伤害 = (力量×4.6 + 敏捷) × 武器攻击 / 100。大约 " + APPLE_HERO_STR + " 力量、" + APPLE_BASE_WATK + " 武器攻击。苹果 +" + APPLE_ATTACK + " 攻击，加成是 " + APPLE_ATTACK + "/" + APPLE_BASE_WATK + "，物理个人约 +" + pct + "%，只持续 10 分钟。法师不吃，同一人不叠加。本体物理伤害减半。";
+    }
+
+    /**
+     * 一条对着 90 分钟画的进度。深色是雕像，浅色是本体，超出限时整条变红。
+     * @param {HTMLElement} parent
+     * @param {string} label
+     * @param {{statue: number, body: number, total: number}} plan
+     * @param {boolean} apple
+     */
+    function appendClearBar(parent, label, plan, apple) {
+      const row = document.createElement("div");
+      const over = !(plan.total <= RAID_SECONDS);
+      row.className = "dps-bar" + (over ? " is-over" : "") + (apple ? " is-apple" : "");
+      const name = document.createElement("span");
+      name.className = "dps-bar-name";
+      name.textContent = label;
+      const track = document.createElement("div");
+      track.className = "dps-track";
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", String(RAID_SECONDS));
+      track.setAttribute("aria-valuenow", String(Math.round(Math.min(plan.total, RAID_SECONDS))));
+      track.setAttribute("aria-label", label);
+      const fill = document.createElement("div");
+      fill.className = "dps-fill";
+      if (isFinite(plan.total) && plan.total > 0) {
+        const visible = Math.min(plan.total, RAID_SECONDS);
+        const statueSec = Math.min(Math.max(plan.statue, 0), visible);
+        const bodySec = Math.max(0, visible - statueSec);
+        const statue = document.createElement("span");
+        statue.className = "dps-seg is-statue";
+        statue.style.width = (statueSec / RAID_SECONDS * 100) + "%";
+        const body = document.createElement("span");
+        body.className = "dps-seg is-body";
+        body.style.width = (bodySec / RAID_SECONDS * 100) + "%";
+        fill.append(statue, body);
+      }
+      track.append(fill);
+      const time = document.createElement("span");
+      time.className = "dps-bar-time";
+      time.textContent = formatDuration(plan.total) + (over ? " 超时" : "");
+      row.append(name, track, time);
+      parent.append(row);
+    }
+
+    /**
+     * 单只目标的短进度，按其中最长的一只拉满。
+     * @param {HTMLElement} parent
+     * @param {Array<[string, number]>} singles 名字和秒数
+     */
+    function appendTargetBars(parent, singles) {
+      const max = singles.reduce((best, pair) => Math.max(best, pair[1]), 0);
+      const wrap = document.createElement("div");
+      wrap.className = "dps-targets";
+      singles.forEach((pair) => {
+        const item = document.createElement("div");
+        item.className = "dps-target";
+        const caption = document.createElement("span");
+        const title = document.createElement("span");
+        title.textContent = pair[0];
+        const clock = document.createElement("span");
+        clock.textContent = formatDuration(pair[1]);
+        caption.append(title, clock);
+        const track = document.createElement("div");
+        track.className = "dps-target-track";
+        const fill = document.createElement("div");
+        fill.className = "dps-target-fill";
+        fill.style.width = max > 0 ? (pair[1] / max * 100) + "%" : "0%";
+        track.append(fill);
+        item.append(caption, track);
+        wrap.append(item);
+      });
+      parent.append(wrap);
+    }
+
+    /**
+     * 刷新左人输出面板。掉线和攻击计时都从这里读。
+     */
+    function paintDps() {
+      if (!dpsRoot) return;
+      const now = Date.now();
+      const startBtn = dpsRoot.querySelector(".dps-start");
+      const readout = dpsRoot.querySelector(".dps-readout");
+      const bars = dpsRoot.querySelector(".dps-bars");
+      const note = dpsRoot.querySelector(".dps-note");
+      if (!startBtn || !readout || !bars || !note) return;
+      bars.replaceChildren();
+      if (dpsSample.runningSince) {
+        startBtn.textContent = formatClock(now - dpsSample.runningSince);
+        startBtn.classList.add("is-running");
+        readout.textContent = "攻击中。左人倒下后点结束。";
+        note.textContent = "按左人 3 亿血估算非苹果的全力输出。";
+        return;
+      }
+      startBtn.textContent = "开始攻击";
+      startBtn.classList.remove("is-running");
+      if (!dpsSample.shares.length) {
+        readout.textContent = "点开始攻击，打完左人再点结束。";
+        note.textContent = appleAssumptionNote();
+        return;
+      }
+      const rates = combatRates(dpsSample.shares, []);
+      const full = dpsSample.shares.reduce((sum, share) => sum + share.dps, 0);
+      const dcNames = dpsSample.shares.filter((share) => isMemberDc(share.id)).map((share) => share.short);
+      readout.textContent = "用时 " + formatClock(dpsSample.seconds * 1000) + "，全力 " + formatDps(full) + "。当前 " + formatDps(rates.statue) + (dcNames.length ? "，掉线 " + dcNames.join("、") : "") + "。";
+      if (rates.statue <= 0) {
+        note.textContent = "当前没有人在输出。";
+        return;
+      }
+      const plain = projectClearPlan(dpsSample.shares, []);
+      const apples = applesNeeded(dpsSample.shares);
+      appendClearBar(bars, "剩余", plain, false);
+      if (apples.count > 0) appendClearBar(bars, "吃苹果", projectClearPlan(dpsSample.shares, apples.ids), true);
+      const legend = document.createElement("p");
+      legend.className = "dps-legend";
+      const statueKey = document.createElement("span");
+      const statueSwatch = document.createElement("i");
+      statueKey.append(statueSwatch, document.createTextNode("雕像"));
+      const bodyKey = document.createElement("span");
+      const bodySwatch = document.createElement("i");
+      bodySwatch.className = "is-body";
+      bodyKey.append(bodySwatch, document.createTextNode("本体"));
+      const scale = document.createElement("span");
+      scale.textContent = "条的长度对着 90 分钟";
+      legend.append(statueKey, bodyKey, scale);
+      bars.append(legend);
+      appendTargetBars(bars, [
+        ["右人", 300000000 / rates.statue],
+        ["左鸟", 450000000 / rates.statue],
+        ["右鸟", 450000000 / rates.statue],
+        ["中间", 600000000 / rates.statue],
+        ["本体", BODY_HP / rates.body]
+      ]);
+      if (apples.count === 0) note.textContent = "限时 90:00 内打得完。";
+      else if (!apples.capped) note.textContent = "让 " + apples.names.join("、") + " 吃苹果（" + apples.count + " 个，持续 10 分钟）。";
+      else note.textContent = "物理都吃苹果（" + apples.count + " 个，只持续 10 分钟）后仍然超过 90 分钟。";
+    }
+
+    /**
+     * 指挥页上的人。只收已经有职业的位置。
+     * @returns {Array<{id: string, code: string, groupIndex: number, groupName: string, job: string, short: string, label: string}>}
+     */
+    function hostRoster() {
+      const people = [];
+      groups.forEach((group, groupIndex) => {
+        group.members.forEach((member, memberIndex) => {
+          if (!member.job) return;
+          const style = jobStyle(member.job);
+          const named = member.lookup === "found" && member.name.trim() === member.confirmedName;
+          const code = seatCode(groupIndex, memberIndex);
+          people.push({
+            id: member.id,
+            code: code,
+            groupIndex: groupIndex,
+            groupName: groupTitle(groupIndex),
+            job: member.job,
+            short: style.short,
+            label: named ? member.confirmedName : (member.name.trim() || code)
+          });
+        });
+      });
+      return people;
+    }
+
+    /**
+     * 口令里怎么称呼这个人。有角色名就带上座位。
+     * @param {{code: string, label: string}} person
+     * @returns {string}
+     */
+    function callName(person) {
+      if (person.label && person.label !== person.code) return person.code + " " + person.label;
+      return person.code;
+    }
+
+    /**
+     * @param {string} memberId
+     * @returns {boolean}
+     */
+    function isMarkedDead(memberId) {
+      return Boolean(timers[memberId + ":dead"]);
+    }
+
+    /**
+     * 技能还要多久转好。没在冷却时是 0。
+     * @param {string} memberId
+     * @param {string} skillId
+     * @param {number} now
+     * @returns {number}
+     */
+    function skillLeftMs(memberId, skillId, now) {
+      const state = timers[memberId + ":" + skillId];
+      if (!state || state.mode !== "down" || !state.durationMs) return 0;
+      return Math.max(0, state.startedAt + state.durationMs - now);
+    }
+
+    /**
+     * @param {string} memberId
+     * @param {string} skillId
+     * @param {number} now
+     * @returns {boolean}
+     */
+    function skillReady(memberId, skillId, now) {
+      return skillLeftMs(memberId, skillId, now) <= 0;
+    }
+
+    /**
+     * 腾位置时优先让输出离开，海盗和主教留到最后。
+     * @param {string} short
+     * @returns {number}
+     */
+    function leaveRank(short) {
+      const order = ["hero", "pal", "mm", "bm", "shad", "nl", "fp", "il", "sair", "dk", "bucc", "bs"];
+      const index = order.indexOf(short);
+      return index < 0 ? order.length : index;
+    }
+
+    /**
+     * @param {Array<{id: string, short: string, code: string}>} party
+     * @param {number} count
+     * @param {Set<string>} keepIds
+     * @returns {Array<{id: string, short: string, code: string, groupName: string, label: string}>}
+     */
+    function pickLeavers(party, count, keepIds) {
+      if (count <= 0) return [];
+      return party
+        .filter((person) => !keepIds.has(person.id) && !isMarkedDead(person.id))
+        .sort((a, b) => leaveRank(a.short) - leaveRank(b.short) || a.code.localeCompare(b.code))
+        .slice(0, count);
+    }
+
+    /**
+     * 活人主教，并且复活没在冷却。
+     * @param {{id: string, short: string}} person
+     * @param {number} now
+     * @returns {boolean}
+     */
+    function bishopCanRes(person, now) {
+      return person.short === "bs" && !isMarkedDead(person.id) && skillReady(person.id, "res", now);
+    }
+
+    /**
+     * 下一个转好的技能，只看还活着的人。
+     * @param {Array<{id: string, groupName: string, code: string, label: string}>} pool
+     * @param {string} skillId
+     * @param {number} now
+     * @returns {{person: {id: string, groupName: string, code: string, label: string}, left: number} | null}
+     */
+    function soonestSkill(pool, skillId, now) {
+      let best = null;
+      pool.forEach((person) => {
+        if (isMarkedDead(person.id)) return;
+        const left = skillLeftMs(person.id, skillId, now);
+        if (left <= 0) return;
+        if (!best || left < best.left) best = { person: person, left: left };
+      });
+      return best;
+    }
+
+    /**
+     * 复活和 tl 都在冷却时，报还要撑多久。
+     * @param {Array<{id: string, groupName: string, code: string, label: string}>} bishops
+     * @param {Array<{id: string, groupName: string, code: string, label: string}>} buccs
+     * @param {Array<{groupName: string, code: string, label: string}>} waiting
+     * @param {number} now
+     * @param {boolean} noneReady 现在一发复活都放不出来
+     * @returns {string}
+     */
+    function holdLine(bishops, buccs, waiting, now, noneReady) {
+      const names = waiting.map((person) => person.groupName + " " + callName(person)).join("、");
+      const nextRes = soonestSkill(bishops, "res", now);
+      const nextTl = soonestSkill(buccs, "tl", now);
+      let line = noneReady ? "当前已无复活次数。" : "剩下的人要等刷新。";
+      if (names) line += "死人：" + names + "。";
+      if (nextRes && (!nextTl || nextRes.left <= nextTl.left)) {
+        return line + "再坚持 " + formatDuration(nextRes.left / 1000) + "，到时 " + nextRes.person.groupName + " " + callName(nextRes.person) + " 的复活转好。";
+      }
+      if (nextTl) {
+        return line + "再坚持 " + formatDuration(nextTl.left / 1000) + "，到时 " + nextTl.person.groupName + " " + callName(nextTl.person) + " 的 tl 转好，主教过去刷新复活。";
+      }
+      return line + "没有能刷新复活的人。";
+    }
+
+    /**
+     * 一发复活带的死人。先带主教自己队里的，凑满 5 个再从别的队拉。
+     * 后面没有别的主教、死人又超过 5 个时，给一个复活还没冷却的死主教留位置，救醒后可以放下一发。
+     * @param {{id: string, groupIndex: number}} bishop
+     * @param {Array<{id: string, groupIndex: number, short: string}>} remaining
+     * @param {number} now
+     * @param {boolean} moreCasters
+     * @returns {Array<{id: string, groupIndex: number, short: string}>}
+     */
+    function pickResBatch(bishop, remaining, now, moreCasters) {
+      const local = remaining.filter((person) => person.groupIndex === bishop.groupIndex);
+      const outside = remaining.filter((person) => person.groupIndex !== bishop.groupIndex);
+      const deadCaster = !moreCasters && local.length + outside.length > 5
+        ? outside.find((person) => person.short === "bs" && skillReady(person.id, "res", now))
+        : null;
+      const rest = outside.filter((person) => !deadCaster || person.id !== deadCaster.id);
+      const reserved = deadCaster ? [deadCaster] : [];
+      return local.concat(rest).slice(0, 5 - reserved.length).concat(reserved);
+    }
+
+    /**
+     * 把最多 5 个死人集中到一个活着的主教队里，一发复活。本队已经在一起就不用换队。
+     * @param {{id: string, code: string, groupIndex: number, groupName: string, label: string}} bishop
+     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, label: string}>} batch
+     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, short: string, label: string}>} people
+     * @returns {string[]}
+     */
+    function gatherLines(bishop, batch, people) {
+      const local = batch.filter((person) => person.groupIndex === bishop.groupIndex);
+      const incoming = batch.filter((person) => person.groupIndex !== bishop.groupIndex);
+      const names = batch.map(callName).join("、");
+      if (!incoming.length) {
+        return [bishop.groupName + " " + callName(bishop) + " 直接复活本队 " + names + "。"];
+      }
+      const party = people.filter((person) => person.groupIndex === bishop.groupIndex);
+      const stay = new Set([bishop.id].concat(local.map((person) => person.id)));
+      const blocking = party.filter((person) => !stay.has(person.id));
+      const needLeave = Math.max(0, party.length + incoming.length - 6);
+      const living = pickLeavers(blocking, needLeave, new Set());
+      const leavers = living.length >= needLeave ? living : living.concat(blocking.filter((person) => isMarkedDead(person.id)).slice(0, needLeave - living.length));
+      const lines = [];
+      if (leavers.length) {
+        lines.push(leavers.map((person) => person.groupName + " " + callName(person)).join("、") + " 先离队，给集中复活腾位置。");
+      } else if (needLeave > 0) {
+        lines.push(bishop.groupName + " 已经满员，腾不出位置放进别的队的死人。");
+      }
+      lines.push(incoming.map((person) => person.groupName + " " + callName(person)).join("、") + " 离队，加入 " + bishop.groupName + " " + callName(bishop) + "。");
+      lines.push(bishop.groupName + " " + callName(bishop) + " 复活 " + names + "。一队 6 人，这发最多复活 5 个。");
+      const back = ["复活后 " + incoming.map(callName).join("、") + " 离队回原组"];
+      if (leavers.length) back.push("腾位的人回 " + bishop.groupName);
+      lines.push(back.join("，") + "。");
+      return lines;
+    }
+
+    /**
+     * 一发 tl 带一批主教。海盗留在队里，满员先让别人离队。
+     * @param {{id: string, code: string, groupIndex: number, groupName: string, label: string}} bucc
+     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, label: string}>} travelers
+     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, short: string, label: string}>} people
+     * @param {Set<string>} spentIds 这一轮会先放复活、放完才去吃 tl 的主教
+     * @returns {string[]}
+     */
+    function describeTl(bucc, travelers, people, spentIds) {
+      const lines = [];
+      const party = people.filter((person) => person.groupIndex === bucc.groupIndex);
+      const incoming = travelers.filter((person) => person.groupIndex !== bucc.groupIndex);
+      const staying = travelers.filter((person) => person.groupIndex === bucc.groupIndex);
+      const free = 6 - party.length;
+      const leavers = pickLeavers(party, Math.max(0, incoming.length - free), new Set([bucc.id].concat(staying.map((person) => person.id))));
+      if (leavers.length) {
+        lines.push(leavers.map((person) => person.groupName + " " + callName(person)).join("、") + " 先离队，给 tl 腾位置。");
+      }
+      const spentIncoming = incoming.filter((person) => spentIds.has(person.id));
+      const coolIncoming = incoming.filter((person) => !spentIds.has(person.id));
+      if (spentIncoming.length) {
+        lines.push(spentIncoming.map((person) => person.groupName + " " + callName(person)).join("、") + " 先放完这一发复活，再离队加入 " + bucc.groupName + " " + callName(bucc) + "。");
+      }
+      if (coolIncoming.length) {
+        lines.push(coolIncoming.map((person) => person.groupName + " " + callName(person)).join("、") + " 离队，加入 " + bucc.groupName + " " + callName(bucc) + "。");
+      }
+      if (staying.length) lines.push(staying.map(callName).join("、") + " 留在 " + bucc.groupName + " 吃 tl。");
+      const back = leavers.length ? "放完后主教离队回原组，腾位的人回 " + bucc.groupName + "。" : "放完后主教离队回原组。";
+      lines.push(bucc.groupName + " " + callName(bucc) + " 到右下角放 tl，不要和品克缤的攻击同时按。" + back);
+      return lines;
+    }
+
+    /**
+     * 复活盖不住的队，组织海盗 tl。一发 tl 最多带 5 个主教。
+     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, short: string, label: string}>} people
+     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, short: string, label: string}>} buccs
+     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, short: string, label: string}>} bishops
+     * @param {number[]} stillGroups
+     * @param {number} now
+     * @param {Set<string>} spentIds
+     * @returns {string[] | null}
+     */
+    function tlPlan(people, buccs, bishops, stillGroups, now, spentIds) {
+      const casters = buccs.filter((person) => !isMarkedDead(person.id) && skillReady(person.id, "tl", now));
+      if (!casters.length) return null;
+      const travelers = bishops.filter((person) => {
+        if (isMarkedDead(person.id)) return false;
+        if (spentIds.has(person.id)) return true;
+        return !skillReady(person.id, "res", now);
+      });
+      const waiting = people.filter((person) => stillGroups.indexOf(person.groupIndex) >= 0 && isMarkedDead(person.id));
+      if (!travelers.length) {
+        return [waiting.map((person) => person.groupName + " " + callName(person)).join("、") + " 还没人能复活，能走动的主教都不在。"];
+      }
+      const lines = [spentIds.size ? "剩下的死人还要刷新复活。" : "复活都在冷却。"];
+      let queue = travelers.slice();
+      casters.forEach((bucc) => {
+        if (!queue.length) return;
+        const already = queue.filter((person) => person.groupIndex === bucc.groupIndex);
+        const incoming = queue.filter((person) => person.groupIndex !== bucc.groupIndex);
+        const party = people.filter((person) => person.groupIndex === bucc.groupIndex);
+        const keep = new Set([bucc.id].concat(already.map((person) => person.id)));
+        const kickable = party.filter((person) => !keep.has(person.id) && !isMarkedDead(person.id)).length;
+        const slots = 6 - (party.length - kickable);
+        const take = incoming.slice(0, Math.max(0, Math.min(5 - already.length, slots)));
+        const batch = already.concat(take);
+        if (!batch.length) return;
+        const batchIds = new Set(batch.map((person) => person.id));
+        queue = queue.filter((person) => !batchIds.has(person.id));
+        lines.push.apply(lines, describeTl(bucc, batch, people, spentIds));
+      });
+      if (queue.length) lines.push(queue.map(callName).join("、") + " 这一发 tl 带不走，要等下一轮。");
+      lines.push("tl 放完后复活转好。多组都有死人时，只组 1 个活着的主教和最多 5 个死人，一发复活，不要每队各放一次。");
+      return lines;
+    }
+
+    /**
+     * 有人死亡时，主持该怎么复活。
+     * 只有一队有死人，并且主教就在这队，直接复活。
+     * 多队都有死人时，集中成 1 个活主教加最多 5 个死人，一发复活，省下别的主教。
+     * 复活都在冷却就去吃 tl。复活和 tl 都在冷却就报还要撑多久。
+     * @param {number} now
+     * @returns {{tone: "ok"|"go"|"alert", lines: string[]}}
+     */
+    function hostPlan(now) {
+      const people = hostRoster();
+      const dead = people.filter((person) => isMarkedDead(person.id));
+      if (!dead.length) return { tone: "ok", lines: ["没有人死亡。"] };
+      const bishops = people.filter((person) => person.short === "bs");
+      const buccs = people.filter((person) => person.short === "bucc");
+      if (!bishops.length) {
+        return { tone: "alert", lines: ["名册里没有主教，没法复活。死人：" + dead.map((person) => person.groupName + " " + callName(person)).join("、") + "。"] };
+      }
+      const ready = bishops.filter((person) => bishopCanRes(person, now));
+      const lines = [];
+      let remaining = dead.slice();
+      const casters = ready.slice().sort((a, b) => {
+        const count = (bishop) => dead.filter((person) => person.groupIndex === bishop.groupIndex).length;
+        return count(b) - count(a);
+      });
+      const used = new Set();
+      let guard = 0;
+      while (remaining.length && casters.length && guard < 12) {
+        guard += 1;
+        const bishop = casters.shift();
+        if (!bishop || used.has(bishop.id) || isMarkedDead(bishop.id)) continue;
+        used.add(bishop.id);
+        const batch = pickResBatch(bishop, remaining, now, casters.length > 0);
+        if (!batch.length) continue;
+        const batchIds = new Set(batch.map((person) => person.id));
+        remaining = remaining.filter((person) => !batchIds.has(person.id));
+        if (lines.length) lines.push("接着用下一发，还是 1 个主教加最多 5 个死人。");
+        lines.push.apply(lines, gatherLines(bishop, batch, people));
+        batch.forEach((person) => {
+          if (person.short !== "bs" || used.has(person.id) || !skillReady(person.id, "res", now)) return;
+          if (casters.some((caster) => caster.id === person.id)) return;
+          casters.push(person);
+        });
+      }
+      if (!remaining.length) return { tone: "go", lines: lines };
+      const still = [];
+      remaining.forEach((person) => {
+        if (still.indexOf(person.groupIndex) < 0) still.push(person.groupIndex);
+      });
+      const refresh = tlPlan(people, buccs, bishops, still, now, used);
+      if (refresh) return { tone: "go", lines: lines.concat(refresh) };
+      return { tone: "alert", lines: lines.concat(holdLine(bishops, buccs, remaining, now, ready.length === 0)) };
+    }
+
+    /** @type {HTMLElement | null} */
+    let hostRoot = null;
+
+    /**
+     * 技能计时顶部的主持口令。死亡和冷却每拍都会变。
+     * @returns {HTMLElement}
+     */
+    function renderHostPanel() {
+      const panel = document.createElement("section");
+      panel.className = "dps-panel host-panel";
+      const head = document.createElement("div");
+      head.className = "dps-head";
+      const title = document.createElement("h2");
+      title.textContent = "指挥";
+      head.append(title);
+      const readout = document.createElement("div");
+      readout.className = "host-readout";
+      panel.append(head, readout);
+      hostRoot = panel;
+      return panel;
+    }
+
+    /**
+     * 按当前死亡和冷却重写指挥口令。
+     */
+    function paintHost() {
+      if (!hostRoot) return;
+      const readout = hostRoot.querySelector(".host-readout");
+      if (!readout) return;
+      const plan = hostPlan(Date.now());
+      readout.replaceChildren();
+      plan.lines.forEach((line) => {
+        const row = document.createElement("p");
+        row.className = "dps-line" + (plan.tone === "alert" ? " is-alert" : plan.tone === "ok" ? " is-muted" : "");
+        row.textContent = line;
+        readout.append(row);
+      });
+    }
+
+    /**
+     * @returns {HTMLElement}
+     */
+    function renderDpsPanel() {
+      const panel = document.createElement("section");
+      panel.className = "dps-panel";
+      const head = document.createElement("div");
+      head.className = "dps-head";
+      const title = document.createElement("h2");
+      title.textContent = "左人";
+      const actions = document.createElement("div");
+      actions.className = "timer-actions";
+      const start = document.createElement("button");
+      start.type = "button";
+      start.className = "timer-btn dps-start";
+      start.textContent = "开始攻击";
+      start.addEventListener("click", startDpsSample);
+      const end = document.createElement("button");
+      end.type = "button";
+      end.className = "timer-btn";
+      end.textContent = "结束";
+      end.addEventListener("click", finishDpsSample);
+      actions.append(start, end);
+      head.append(title, actions);
+      const readout = document.createElement("p");
+      readout.className = "dps-line dps-readout";
+      const bars = document.createElement("div");
+      bars.className = "dps-bars";
+      const hint = document.createElement("p");
+      hint.className = "dps-line is-muted dps-note";
+      panel.append(head, readout, bars, hint);
+      dpsRoot = panel;
+      return panel;
+    }
+
+    /**
      * 计时页按组队的分组出人。没有职业的空位不出现。
      * @returns {Array<{id: string, name: string, color: string, people: Array<{id: string, label: string, short: string, job: string, color: string, bg: string, avatar: string}>}>}
      */
@@ -1494,13 +2432,47 @@
 
     /**
      * 点技能开始倒计时。再点一次会按满时间重开。
+     * 有持续时间时，冷却和效果从同一次点击一起走。
      * @param {string} key
-     * @param {number} seconds
+     * @param {number} seconds 冷却秒数。没有冷却时传 0
+     * @param {number} [holdSeconds] 效果持续秒数
      */
-    function startCountdown(key, seconds) {
-      timers[key] = { startedAt: Date.now(), durationMs: seconds * 1000, mode: "down" };
+    function startCountdown(key, seconds, holdSeconds) {
+      timers[key] = {
+        startedAt: Date.now(),
+        durationMs: seconds * 1000,
+        holdMs: (holdSeconds || 0) * 1000,
+        mode: "down"
+      };
       saveTimers();
       tickTimerLabels();
+    }
+
+    /**
+     * 同时有冷却和持续时间时，按钮上分开显示。
+     * 续是效果还在，冷是冷却。效果还在时优先用持续态。
+     * @param {string} label
+     * @param {TimerRun} state
+     * @param {number} now
+     * @returns {{text: string, kind: "idle"|"hold"|"running"|"ready"}}
+     */
+    function skillClock(label, state, now) {
+      const holdMs = state.holdMs || 0;
+      const hasCd = state.durationMs > 0;
+      const holdLeft = holdMs ? state.startedAt + holdMs - now : 0;
+      const cdLeft = hasCd ? state.startedAt + state.durationMs - now : 0;
+      if (!holdMs) {
+        if (!hasCd || cdLeft <= 0) return { text: label + " 可放", kind: "ready" };
+        return { text: label + " " + formatClock(cdLeft), kind: "running" };
+      }
+      const parts = [label];
+      if (holdLeft > 0) parts.push("续" + formatClock(holdLeft));
+      if (hasCd && cdLeft > 0) parts.push("冷" + formatClock(cdLeft));
+      else if (hasCd) parts.push("可放");
+      if (holdLeft > 0) return { text: parts.join(" "), kind: "hold" };
+      if (hasCd && cdLeft > 0) return { text: parts.join(" "), kind: "running" };
+      if (!hasCd) return { text: label + " 可放", kind: "ready" };
+      return { text: parts.join(" "), kind: "ready" };
     }
 
     /**
@@ -1523,25 +2495,25 @@
         const button = timerButtons[key];
         const state = timers[key];
         const label = button.dataset.label || "";
-        button.classList.remove("is-running", "is-ready", "is-mark");
+        button.classList.remove("is-hold", "is-running", "is-ready", "is-mark");
         if (!state) {
-          button.textContent = label;
+          button.textContent = button.dataset.clock ? label + " 可放" : label;
+          if (button.dataset.clock) button.classList.add("is-ready");
           return;
         }
         if (state.mode === "down") {
-          const left = state.startedAt + state.durationMs - now;
-          if (left <= 0) {
-            button.textContent = label + " 可放";
-            button.classList.add("is-ready");
-          } else {
-            button.textContent = label + " " + formatClock(left);
-            button.classList.add("is-running");
-          }
+          const clock = skillClock(label, state, now);
+          button.textContent = clock.text;
+          if (clock.kind === "hold") button.classList.add("is-hold");
+          else if (clock.kind === "running") button.classList.add("is-running");
+          else if (clock.kind === "ready") button.classList.add("is-ready");
           return;
         }
         button.textContent = label + " " + formatClock(now - state.startedAt);
         button.classList.add("is-mark");
       });
+      paintDps();
+      paintHost();
     }
 
     /**
@@ -1563,7 +2535,7 @@
         actions.className = "timer-actions";
         group.skills.forEach((skill) => {
           const key = "boss:" + group.id + ":" + skill.id;
-          actions.append(makeTimerButton(key, skill.label, () => startCountdown(key, skill.seconds), skill.title));
+          actions.append(makeTimerButton(key, skill.label, () => startCountdown(key, skill.seconds, skill.hold || 0), skill.title, true));
         });
         row.append(title, actions);
         grid.append(row);
@@ -1572,7 +2544,68 @@
     }
 
     /**
-     * @param {{id: string, label: string, short: string, job: string, color: string, bg: string, avatar: string}} person
+     * 能写进组队指令的角色名。座位编号不是游戏名。
+     * @param {string} label
+     * @returns {string}
+     */
+    function inviteName(label) {
+      const name = String(label || "").trim();
+      if (!name || /^[A-E][1-6]$/.test(name)) return "";
+      return name;
+    }
+
+    /**
+     * 复制冒险岛客户端的组队邀请。战斗里贴进聊天就是 /partyinvite 角色名。
+     * @param {string} name
+     * @param {HTMLButtonElement} button
+     */
+    function copyPartyInvite(name, button) {
+      const command = "/partyinvite " + name;
+      const showCopied = () => {
+        button.textContent = "已复制";
+        window.setTimeout(() => {
+          button.textContent = "邀请";
+        }, 800);
+      };
+      const fallback = () => {
+        const field = document.createElement("textarea");
+        field.value = command;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.left = "-999px";
+        document.body.append(field);
+        field.select();
+        const ok = document.execCommand("copy");
+        field.remove();
+        button.textContent = ok ? "已复制" : "失败";
+        window.setTimeout(() => {
+          button.textContent = "邀请";
+        }, 800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(command).then(showCopied).catch(fallback);
+        return;
+      }
+      fallback();
+    }
+
+    /**
+     * 死亡计时旁边的邀请按钮。不进计时状态，避免倒计时刷掉「已复制」。
+     * @param {string} name
+     * @returns {HTMLButtonElement}
+     */
+    function makeInviteButton(name) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "timer-btn";
+      button.textContent = "邀请";
+      button.title = "/partyinvite " + name;
+      button.addEventListener("click", () => copyPartyInvite(name, button));
+      return button;
+    }
+
+    /**
+     * @param {{id: string, label: string, short: string, job: string, color: string, bg: string, avatar: string, code: string}} person
      * @returns {HTMLElement}
      */
     function renderTimerRow(person) {
@@ -1599,11 +2632,13 @@
       actions.className = "timer-actions";
       const skills = JOB_TIMERS[person.job] || [];
       skills.forEach((skill) => {
-        actions.append(makeTimerButton(person.id + ":" + skill.id, skill.label, () => startCountdown(person.id + ":" + skill.id, skill.seconds)));
+        actions.append(makeTimerButton(person.id + ":" + skill.id, skill.label, () => startCountdown(person.id + ":" + skill.id, skill.seconds), "", true));
       });
       STATUS_MARKS.forEach((mark) => {
         actions.append(makeTimerButton(person.id + ":" + mark.id, mark.label, () => toggleMark(person.id + ":" + mark.id)));
       });
+      const ign = inviteName(person.label);
+      if (ign) actions.append(makeInviteButton(ign));
       row.append(who, actions);
       return row;
     }
@@ -1620,6 +2655,8 @@
       timersEl.replaceChildren();
       const board = document.createElement("div");
       board.className = "timer-board";
+      board.append(renderHostPanel());
+      board.append(renderDpsPanel());
       board.append(renderBossTimers());
       const teams = document.createElement("div");
       teams.className = "team-grid";
@@ -1652,14 +2689,17 @@
      * @param {string} label
      * @param {() => void} onClick
      * @param {string} [title]
+     * @param {boolean} [clock] 技能冷却。没在计时时显示「可放」。死亡和掉线不传。
      * @returns {HTMLButtonElement}
      */
-    function makeTimerButton(key, label, onClick, title) {
+    function makeTimerButton(key, label, onClick, title, clock) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "timer-btn";
       button.dataset.label = label;
-      button.textContent = label;
+      if (clock) button.dataset.clock = "1";
+      button.textContent = clock ? label + " 可放" : label;
+      if (clock) button.classList.add("is-ready");
       if (title) button.title = title;
       button.addEventListener("click", onClick);
       timerButtons[key] = button;
@@ -1711,7 +2751,7 @@
         look.classList.add("is-found");
         const image = document.createElement("img");
         image.alt = member.confirmedName;
-        image.src = apiUrl("/api/avatar?name=" + encodeURIComponent(member.confirmedName));
+        image.src = apiUrl("/api/avatar?name=" + encodeURIComponent(member.confirmedName) + (avatarStamp ? "&t=" + avatarStamp : ""));
         look.append(image);
       } else if (!member.name.trim() && member.job) {
         const role = document.createElement("span");
@@ -1864,6 +2904,39 @@
     }
 
     /**
+     * 按顺序跑任务，同时最多跑 limit 个。
+     * @param {Array<*>} items
+     * @param {number} limit
+     * @param {(item: *) => Promise<void>} task
+     */
+    async function runPool(items, limit, task) {
+      const queue = items.slice();
+      const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+        while (queue.length) await task(queue.shift());
+      });
+      await Promise.all(workers);
+    }
+
+    /**
+     * 把已填写的角色重新向 L 服查一遍，等级和职业跟着更新。
+     */
+    async function refreshAllMembers() {
+      const members = groups.flatMap((group) => group.members).filter((member) => isRealName(member.name));
+      const button = document.getElementById("refresh-roster");
+      if (!members.length) {
+        statusEl.textContent = "没有可刷新的角色";
+        return;
+      }
+      button.disabled = true;
+      avatarStamp = String(Date.now());
+      statusEl.textContent = "正在刷新 " + members.length + " 人";
+      await runPool(members, 4, (member) => confirmMember(member));
+      const failed = members.filter((member) => member.lookup !== "found").length;
+      statusEl.textContent = failed ? "已刷新，" + failed + " 人没查到" : "已刷新 " + members.length + " 人";
+      button.disabled = false;
+    }
+
+    /**
      * 打开页面时，给已经填过的角色名补一次 L 服查询。
      */
     function refreshKnownNames() {
@@ -1873,6 +2946,9 @@
       pending.forEach((member) => confirmMember(member));
     }
 
+    document.getElementById("refresh-roster").addEventListener("click", () => {
+      refreshAllMembers();
+    });
     document.getElementById("auto-group").addEventListener("click", autoGroup);
     document.getElementById("shuffle").addEventListener("click", shuffleGroups);
     document.getElementById("reset").addEventListener("click", () => {
@@ -1880,8 +2956,10 @@
       groups = createDefaultGroups();
       timers = {};
       timerRosterKey = "";
+      dpsSample = { runningSince: 0, seconds: 0, shares: [] };
       saveGroups();
       saveTimers();
+      saveDpsSample();
       render();
     });
 
