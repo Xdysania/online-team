@@ -509,16 +509,11 @@
     }
 
     .dps-seg { display: block; height: 100%; }
-    .dps-seg.is-statue { background: #0059ef; }
-    .dps-seg.is-body { background: #9bbcf5; }
-    .dps-bar.is-apple .dps-seg.is-statue { background: #0f8a5f; }
-    .dps-bar.is-apple .dps-seg.is-body { background: #8fd0b4; }
-    .dps-bar.is-over .dps-seg.is-statue { background: #8f2d2d; }
-    .dps-bar.is-over .dps-seg.is-body { background: #d7a3a3; }
 
     .dps-legend {
       display: flex;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 8px 12px;
       margin: 0;
       color: var(--muted);
       font-size: 11px;
@@ -531,14 +526,12 @@
       height: 8px;
       margin-right: 4px;
       border-radius: 2px;
-      background: #0059ef;
+      background: #5b9dff;
     }
-
-    .dps-legend i.is-body { background: #9bbcf5; }
 
     .dps-targets {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -733,7 +726,7 @@
     </section>
     <section class="page-panel" id="panel-timer" data-panel="timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
       <div class="panel-head">
-        <p class="panel-note">点一下同时开始。续是效果还剩多久，冷是冷却。驱散、治疗、吹哨没有持续时间。dp 是 ≤60% 的 300 秒，dp低 是 ≤30% 的 180 秒。左人只有前摇。本体音符只有 10 秒诱惑。</p>
+        <p class="panel-note">点一下同时开始。续是效果还剩多久，冷是冷却。驱散、治疗、吹哨没有持续时间。dp 是 ≤60% 的 300 秒，dp低 是 ≤30% 的 180 秒。左人杖砸、闪电、吼没有冷却，只记眩晕、封印和缓速。本体音符只有 10 秒诱惑。</p>
       </div>
       <div id="timers"></div>
     </section>
@@ -817,8 +810,27 @@
      * 数字来自攻略技能表。seconds 是冷却，hold 是效果持续时间。
      * 左鸟三种反伤互相独立。驱散分两档：dp 为 ≤60% 的 300 秒，dp低 为 ≤30% 的 180 秒。
      * 驱散、治疗、吹哨、放逐没有固定持续时间。本体音符只有诱惑时间，没有冷却。
+     * 两列排布：第一排左人、右人，第二排左鸟、右鸟。
      */
     const BOSS_GROUPS = [
+      {
+        id: "solomon",
+        name: "左人",
+        skills: [
+          { id: "smash", label: "杖砸", seconds: 0, hold: 5, title: "眩晕 5 秒。前摇 1.32 秒，没有冷却。左半场，不含顶平台" },
+          { id: "bolt", label: "闪电", seconds: 0, hold: 30, title: "封印 30 秒。前摇 0.96 秒，没有冷却。左半场" },
+          { id: "roar", label: "吼", seconds: 0, hold: 15, title: "缓速 15 秒。前摇 0.96 秒，没有冷却。左半场，不含背后" }
+        ]
+      },
+      {
+        id: "rex",
+        name: "右人",
+        skills: [
+          { id: "confuse", label: "混乱", seconds: 60, hold: 15, title: "操作反向持续 15 秒，冷却 60 秒" },
+          { id: "dp", label: "dp", seconds: 300, title: "驱散，300 秒，≤60%" },
+          { id: "dp30", label: "dp低", seconds: 180, title: "驱散，180 秒，≤30%" }
+        ]
+      },
       {
         id: "hugin",
         name: "左鸟",
@@ -839,15 +851,6 @@
           { id: "rjump", label: "右跳", seconds: 40, hold: 30, title: "向右跳诱惑持续 30 秒，冷却 40 秒，≤60%，前 15 人" },
           { id: "banish", label: "放逐", seconds: 50, title: "放逐，冷却 50 秒" },
           { id: "weak", label: "虚弱", seconds: 45, hold: 30, title: "不能跳，持续 30 秒，冷却 45 秒" }
-        ]
-      },
-      {
-        id: "rex",
-        name: "右人",
-        skills: [
-          { id: "confuse", label: "混乱", seconds: 60, hold: 15, title: "操作反向持续 15 秒，冷却 60 秒" },
-          { id: "dp", label: "dp", seconds: 300, title: "驱散，300 秒，≤60%" },
-          { id: "dp30", label: "dp低", seconds: 180, title: "驱散，180 秒，≤30%" }
         ]
       },
       {
@@ -892,8 +895,20 @@
     const DPS_KEY = "online-team-dps-v1";
     /** 左人一只 3 亿。雕像合计 55.5 亿，打完这一只还剩 52.5 亿。本体 21 亿，物理伤害减半。 */
     const LEFT_MAN_HP = 300000000;
-    const STATUE_LEFT_HP = 5250000000;
     const BODY_HP = 2100000000;
+    /**
+     * 剩下的雕像按种类分开。颜色跟攻略血条一致，避免整段雕像都是同一种蓝。
+     * 顺序是左人、右人、左鸟、右鸟、中间。测的那一只左人已经打完，所以左人还剩 4 只。
+     */
+    const STATUE_PARTS = [
+      { name: "左人", hp: 4 * 300000000, color: "#5b9dff" },
+      { name: "右人", hp: 4 * 300000000, color: "#e6b325" },
+      { name: "左鸟", hp: 3 * 450000000, color: "#ff8a5b" },
+      { name: "右鸟", hp: 2 * 450000000, color: "#2fa86a" },
+      { name: "中间", hp: 600000000, color: "#b07be0" }
+    ];
+    const STATUE_LEFT_HP = STATUE_PARTS.reduce((sum, part) => sum + part.hp, 0);
+    const BODY_COLOR = "#3d4c5c";
     const RAID_SECONDS = 90 * 60;
     /**
      * 战士按双手剑（Nise's Formula Compilation）：
@@ -1749,47 +1764,69 @@
     }
 
     /**
-     * 打完这一只左人之后，雕像和本体各要多久。
-     * 苹果只在接下来的 10 分钟里提高伤害。先打雕像，本体在后面；
-     * 10 分钟如果跨过两段，后一段也吃得到剩下的时间。
+     * 按当前输出烧掉一段血要多久。苹果先用完，再用原来的输出。
+     * @param {number} hp
+     * @param {number} plainRate
+     * @param {number} boostedRate
+     * @param {number} appleLeft
+     * @returns {{spent: number, appleLeft: number} | null}
+     */
+    function burnHp(hp, plainRate, boostedRate, appleLeft) {
+      let spent = 0;
+      if (appleLeft > 0) {
+        if (boostedRate <= 0) return null;
+        const burst = boostedRate * appleLeft;
+        if (burst >= hp) {
+          const used = hp / boostedRate;
+          return { spent: used, appleLeft: appleLeft - used };
+        }
+        spent += appleLeft;
+        hp -= burst;
+        appleLeft = 0;
+      }
+      if (hp > 0) {
+        if (plainRate <= 0) return null;
+        spent += hp / plainRate;
+      }
+      return { spent: spent, appleLeft: appleLeft };
+    }
+
+    /**
+     * 打完这一只左人之后，每种雕像和本体各要多久。
+     * 苹果只在接下来的 10 分钟里提高伤害，先打到前面的雕像上。
      * @param {Array<{id: string, physical: boolean, dps: number}>} shares
      * @param {string[]} appleIds
-     * @returns {{statue: number, body: number, total: number}}
+     * @returns {{statue: number, body: number, total: number, parts: Array<{name: string, seconds: number, color: string}>}}
      */
     function projectClearPlan(shares, appleIds) {
       const plain = combatRates(shares, []);
       const boosted = combatRates(shares, appleIds);
-      const empty = { statue: Infinity, body: Infinity, total: Infinity };
+      const empty = { statue: Infinity, body: Infinity, total: Infinity, parts: [] };
       if (plain.statue <= 0 || plain.body <= 0) return empty;
-      const phases = [
-        { hp: STATUE_LEFT_HP, plain: plain.statue, boosted: boosted.statue },
-        { hp: BODY_HP, plain: plain.body, boosted: boosted.body }
-      ];
+      const phases = STATUE_PARTS.map((part) => ({
+        name: part.name,
+        color: part.color,
+        hp: part.hp,
+        plain: plain.statue,
+        boosted: boosted.statue
+      })).concat([{
+        name: "本体",
+        color: BODY_COLOR,
+        hp: BODY_HP,
+        plain: plain.body,
+        boosted: boosted.body
+      }]);
       let appleLeft = appleIds.length ? APPLE_SECONDS : 0;
-      const spent = [0, 0];
+      const parts = [];
       for (let i = 0; i < phases.length; i += 1) {
-        let hp = phases[i].hp;
-        if (appleLeft > 0) {
-          const rate = phases[i].boosted;
-          if (rate <= 0) return empty;
-          const burst = rate * appleLeft;
-          if (burst >= hp) {
-            const used = hp / rate;
-            spent[i] += used;
-            appleLeft -= used;
-            hp = 0;
-          } else {
-            spent[i] += appleLeft;
-            hp -= burst;
-            appleLeft = 0;
-          }
-        }
-        if (hp > 0) {
-          if (phases[i].plain <= 0) return empty;
-          spent[i] += hp / phases[i].plain;
-        }
+        const burned = burnHp(phases[i].hp, phases[i].plain, phases[i].boosted, appleLeft);
+        if (!burned) return empty;
+        appleLeft = burned.appleLeft;
+        parts.push({ name: phases[i].name, seconds: burned.spent, color: phases[i].color });
       }
-      return { statue: spent[0], body: spent[1], total: spent[0] + spent[1] };
+      const statue = parts.slice(0, STATUE_PARTS.length).reduce((sum, part) => sum + part.seconds, 0);
+      const body = parts[parts.length - 1].seconds;
+      return { statue: statue, body: body, total: statue + body, parts: parts };
     }
 
     /**
@@ -1862,16 +1899,15 @@
     }
 
     /**
-     * 一条对着 90 分钟画的进度。深色是雕像，浅色是本体，超出限时整条变红。
+     * 一条对着 90 分钟画的进度。雕像按种类分色，本体用深灰。超时只把时间标红。
      * @param {HTMLElement} parent
      * @param {string} label
-     * @param {{statue: number, body: number, total: number}} plan
-     * @param {boolean} apple
+     * @param {{statue: number, body: number, total: number, parts: Array<{name: string, seconds: number, color: string}>}} plan
      */
-    function appendClearBar(parent, label, plan, apple) {
+    function appendClearBar(parent, label, plan) {
       const row = document.createElement("div");
       const over = !(plan.total <= RAID_SECONDS);
-      row.className = "dps-bar" + (over ? " is-over" : "") + (apple ? " is-apple" : "");
+      row.className = "dps-bar" + (over ? " is-over" : "");
       const name = document.createElement("span");
       name.className = "dps-bar-name";
       name.textContent = label;
@@ -1885,16 +1921,18 @@
       const fill = document.createElement("div");
       fill.className = "dps-fill";
       if (isFinite(plan.total) && plan.total > 0) {
-        const visible = Math.min(plan.total, RAID_SECONDS);
-        const statueSec = Math.min(Math.max(plan.statue, 0), visible);
-        const bodySec = Math.max(0, visible - statueSec);
-        const statue = document.createElement("span");
-        statue.className = "dps-seg is-statue";
-        statue.style.width = (statueSec / RAID_SECONDS * 100) + "%";
-        const body = document.createElement("span");
-        body.className = "dps-seg is-body";
-        body.style.width = (bodySec / RAID_SECONDS * 100) + "%";
-        fill.append(statue, body);
+        let remain = Math.min(plan.total, RAID_SECONDS);
+        plan.parts.forEach((part) => {
+          const seconds = Math.min(Math.max(part.seconds, 0), remain);
+          remain -= seconds;
+          if (seconds <= 0) return;
+          const seg = document.createElement("span");
+          seg.className = "dps-seg";
+          seg.style.width = (seconds / RAID_SECONDS * 100) + "%";
+          seg.style.background = part.color;
+          seg.title = part.name + " " + formatDuration(part.seconds);
+          fill.append(seg);
+        });
       }
       track.append(fill);
       const time = document.createElement("span");
@@ -1907,26 +1945,27 @@
     /**
      * 单只目标的短进度，按其中最长的一只拉满。
      * @param {HTMLElement} parent
-     * @param {Array<[string, number]>} singles 名字和秒数
+     * @param {Array<{name: string, seconds: number, color: string}>} singles
      */
     function appendTargetBars(parent, singles) {
-      const max = singles.reduce((best, pair) => Math.max(best, pair[1]), 0);
+      const max = singles.reduce((best, part) => Math.max(best, part.seconds), 0);
       const wrap = document.createElement("div");
       wrap.className = "dps-targets";
-      singles.forEach((pair) => {
+      singles.forEach((part) => {
         const item = document.createElement("div");
         item.className = "dps-target";
         const caption = document.createElement("span");
         const title = document.createElement("span");
-        title.textContent = pair[0];
+        title.textContent = part.name;
         const clock = document.createElement("span");
-        clock.textContent = formatDuration(pair[1]);
+        clock.textContent = formatDuration(part.seconds);
         caption.append(title, clock);
         const track = document.createElement("div");
         track.className = "dps-target-track";
         const fill = document.createElement("div");
         fill.className = "dps-target-fill";
-        fill.style.width = max > 0 ? (pair[1] / max * 100) + "%" : "0%";
+        fill.style.width = max > 0 ? (part.seconds / max * 100) + "%" : "0%";
+        fill.style.background = part.color;
         track.append(fill);
         item.append(caption, track);
         wrap.append(item);
@@ -1970,28 +2009,26 @@
       }
       const plain = projectClearPlan(dpsSample.shares, []);
       const apples = applesNeeded(dpsSample.shares);
-      appendClearBar(bars, "剩余", plain, false);
-      if (apples.count > 0) appendClearBar(bars, "吃苹果", projectClearPlan(dpsSample.shares, apples.ids), true);
+      appendClearBar(bars, "剩余", plain);
+      if (apples.count > 0) appendClearBar(bars, "吃苹果", projectClearPlan(dpsSample.shares, apples.ids));
       const legend = document.createElement("p");
       legend.className = "dps-legend";
-      const statueKey = document.createElement("span");
-      const statueSwatch = document.createElement("i");
-      statueKey.append(statueSwatch, document.createTextNode("雕像"));
-      const bodyKey = document.createElement("span");
-      const bodySwatch = document.createElement("i");
-      bodySwatch.className = "is-body";
-      bodyKey.append(bodySwatch, document.createTextNode("本体"));
+      plain.parts.forEach((part) => {
+        const key = document.createElement("span");
+        const swatch = document.createElement("i");
+        swatch.style.background = part.color;
+        key.append(swatch, document.createTextNode(part.name));
+        legend.append(key);
+      });
       const scale = document.createElement("span");
       scale.textContent = "条的长度对着 90 分钟";
-      legend.append(statueKey, bodyKey, scale);
+      legend.append(scale);
       bars.append(legend);
-      appendTargetBars(bars, [
-        ["右人", 300000000 / rates.statue],
-        ["左鸟", 450000000 / rates.statue],
-        ["右鸟", 450000000 / rates.statue],
-        ["中间", 600000000 / rates.statue],
-        ["本体", BODY_HP / rates.body]
-      ]);
+      appendTargetBars(bars, STATUE_PARTS.map((part) => ({
+        name: part.name,
+        seconds: part.hp / rates.statue,
+        color: part.color
+      })).concat([{ name: "本体", seconds: BODY_HP / rates.body, color: BODY_COLOR }]));
       if (apples.count === 0) note.textContent = "限时 90:00 内打得完。";
       else if (!apples.capped) note.textContent = "让 " + apples.names.join("、") + " 吃苹果（" + apples.count + " 个，持续 10 分钟）。";
       else note.textContent = "物理都吃苹果（" + apples.count + " 个，只持续 10 分钟）后仍然超过 90 分钟。";
@@ -2328,12 +2365,13 @@
     let hostRoot = null;
 
     /**
-     * 技能计时顶部的主持口令。死亡和冷却每拍都会变。
+     * 技能计时底部的主持口令。没有人死亡时不显示。
      * @returns {HTMLElement}
      */
     function renderHostPanel() {
       const panel = document.createElement("section");
       panel.className = "dps-panel host-panel";
+      panel.hidden = true;
       const head = document.createElement("div");
       head.className = "dps-head";
       const title = document.createElement("h2");
@@ -2347,17 +2385,19 @@
     }
 
     /**
-     * 按当前死亡和冷却重写指挥口令。
+     * 按当前死亡和冷却重写指挥口令。没有死人就收起。
      */
     function paintHost() {
       if (!hostRoot) return;
       const readout = hostRoot.querySelector(".host-readout");
       if (!readout) return;
       const plan = hostPlan(Date.now());
+      hostRoot.hidden = plan.tone === "ok";
       readout.replaceChildren();
+      if (hostRoot.hidden) return;
       plan.lines.forEach((line) => {
         const row = document.createElement("p");
-        row.className = "dps-line" + (plan.tone === "alert" ? " is-alert" : plan.tone === "ok" ? " is-muted" : "");
+        row.className = "dps-line" + (plan.tone === "alert" ? " is-alert" : "");
         row.textContent = line;
         readout.append(row);
       });
@@ -2655,7 +2695,6 @@
       timersEl.replaceChildren();
       const board = document.createElement("div");
       board.className = "timer-board";
-      board.append(renderHostPanel());
       board.append(renderDpsPanel());
       board.append(renderBossTimers());
       const teams = document.createElement("div");
@@ -2680,6 +2719,7 @@
         teams.append(section);
       });
       board.append(teams);
+      board.append(renderHostPanel());
       timersEl.append(board);
       tickTimerLabels();
     }
