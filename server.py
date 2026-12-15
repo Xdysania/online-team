@@ -6,6 +6,8 @@ import hashlib
 import io
 import json
 import os
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -14,10 +16,14 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(ROOT, "index.html")
 CACHE = os.path.join(ROOT, "cache", "avatars")
+RAW_CACHE = os.path.join(CACHE, "raw")
 ORIGIN = "https://legends.ml"
 UA = "Mozilla/5.0 (online-team; local preview)"
 HOST = "127.0.0.1"
 PORT = 55921
+# L 服对短时间的大量请求回 429。角色查询和头像共用这两个名额。
+UPSTREAM_SLOTS = threading.Semaphore(2)
+AVATAR_TTL = 24 * 60 * 60
 
 
 def clean_name(raw):
@@ -30,11 +36,72 @@ def clean_name(raw):
     return name
 
 
+def retry_delay(err, attempt):
+    """429 时优先听 Retry-After，否则按次数拉长间隔。"""
+    header = ""
+    headers = getattr(err, "headers", None)
+    if headers:
+        header = headers.get("Retry-After") or ""
+    try:
+        seconds = float(header)
+    except (TypeError, ValueError):
+        seconds = 0.45 * (2 ** attempt)
+    return min(max(seconds, 0.35), 8)
+
+
 def fetch(url):
-    """用浏览器标识请求 L 服，避免被当成脚本挡掉。"""
-    request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-    with urllib.request.urlopen(request, timeout=15) as response:
-        return response.status, response.read()
+    """请求 L 服。同时最多两个连接，遇到 429 或短暂 5xx 会重试。"""
+    delay = 0.0
+    last_error = None
+    for attempt in range(5):
+        if delay:
+            time.sleep(delay)
+        with UPSTREAM_SLOTS:
+            request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            try:
+                with urllib.request.urlopen(request, timeout=15) as response:
+                    return response.status, response.read()
+            except urllib.error.HTTPError as err:
+                err.read()
+                last_error = err
+                if err.code not in (429, 502, 503, 504):
+                    raise
+                delay = retry_delay(err, attempt)
+            except urllib.error.URLError as err:
+                last_error = err
+                delay = retry_delay(err, attempt)
+    if last_error:
+        raise last_error
+    raise urllib.error.URLError("upstream")
+
+
+def raw_avatar_path(name):
+    """按角色名缓存原图，避免每次刷新都再打一次 L 服。"""
+    digest = hashlib.sha256(name.casefold().encode("utf-8")).hexdigest()[:20]
+    return os.path.join(RAW_CACHE, digest + ".png")
+
+
+def read_fresh_png(path, max_age):
+    """读取还在有效期内的 PNG。过期或损坏时返回 None。"""
+    if not os.path.isfile(path):
+        return None
+    if time.time() - os.path.getmtime(path) > max_age:
+        return None
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if not data.startswith(b"\x89PNG"):
+        return None
+    return data
+
+
+def store_raw_avatar(name, raw):
+    """原子写入角色原图。"""
+    os.makedirs(RAW_CACHE, exist_ok=True)
+    path = raw_avatar_path(name)
+    temp = path + ".tmp"
+    with open(temp, "wb") as handle:
+        handle.write(raw)
+    os.replace(temp, path)
 
 
 def scale2x(image):
@@ -170,18 +237,21 @@ class Handler(BaseHTTPRequestHandler):
         if not name:
             self.send_error(400)
             return
-        url = ORIGIN + "/avatar/" + urllib.parse.quote(name) + ".png"
-        try:
-            status, body = fetch(url)
-        except urllib.error.HTTPError as err:
-            self.send_error(err.code)
-            return
-        except Exception:
-            self.send_error(502)
-            return
-        if status != 200 or not body.startswith(b"\x89PNG"):
-            self.send_error(404)
-            return
+        body = read_fresh_png(raw_avatar_path(name), AVATAR_TTL)
+        if body is None:
+            url = ORIGIN + "/avatar/" + urllib.parse.quote(name) + ".png"
+            try:
+                status, body = fetch(url)
+            except urllib.error.HTTPError as err:
+                self.send_error(err.code)
+                return
+            except Exception:
+                self.send_error(502)
+                return
+            if status != 200 or not body.startswith(b"\x89PNG"):
+                self.send_error(404)
+                return
+            store_raw_avatar(name, body)
         try:
             body = cached_avatar(body)
         except Exception:

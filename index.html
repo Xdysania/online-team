@@ -59,19 +59,20 @@
     .actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     button {
-      height: 32px;
-      padding: 0 12px;
+      height: 40px;
+      padding: 0 16px;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 10px;
       background: #fff;
       color: var(--ink);
       font: inherit;
-      font-size: 13px;
+      font-size: 15px;
       cursor: pointer;
     }
 
@@ -154,7 +155,7 @@
       grid-template-columns: 96px minmax(0, 1fr);
       align-items: center;
       gap: 12px;
-      padding: 12px 28px 12px 12px;
+      padding: 12px 40px 12px 12px;
       border: 1px solid rgba(28, 43, 51, 0.06);
       border-radius: 18px;
       background: #fff;
@@ -170,15 +171,15 @@
 
     .grip {
       position: absolute;
-      top: 8px;
+      top: 6px;
       right: 4px;
-      width: 22px;
-      height: 22px;
+      width: 32px;
+      height: 32px;
       padding: 0;
       border: 0;
       background: transparent;
       color: rgba(28, 43, 51, 0.28);
-      font-size: 14px;
+      font-size: 18px;
       line-height: 1;
       cursor: grab;
     }
@@ -250,8 +251,8 @@
     .job-line {
       display: flex;
       align-items: center;
-      gap: 4px;
-      height: 28px;
+      gap: 6px;
+      height: 36px;
       min-width: 0;
     }
 
@@ -280,13 +281,13 @@
 
     .field,
     .job-select {
-      height: 28px;
+      height: 36px;
       border: 1px solid transparent;
-      border-radius: 6px;
+      border-radius: 8px;
       background: rgba(28, 43, 51, 0.04);
       color: var(--ink);
       font: inherit;
-      font-size: 13px;
+      font-size: 15px;
     }
 
     .field {
@@ -296,18 +297,18 @@
     }
 
     .member.is-found .field {
-      height: 28px;
+      height: 36px;
       padding: 0;
       border-color: transparent;
       background: transparent;
       font-size: 18px;
       font-weight: 700;
-      line-height: 28px;
+      line-height: 36px;
     }
 
-    .member.is-found .field.has-check { padding-right: 28px; }
+    .member.is-found .field.has-check { padding-right: 36px; }
 
-    .field.has-check { padding-right: 30px; }
+    .field.has-check { padding-right: 40px; }
 
     .field::placeholder,
     .job-select:disabled { color: rgba(28, 43, 51, 0.35); }
@@ -333,12 +334,12 @@
     .name-check {
       position: absolute;
       top: 2px;
-      right: 3px;
-      width: 24px;
-      height: 24px;
+      right: 0;
+      width: 32px;
+      height: 32px;
       padding: 0;
       border: 0;
-      border-radius: 6px;
+      border-radius: 8px;
       background: transparent;
       color: #0f8a5f;
       cursor: pointer;
@@ -346,9 +347,9 @@
 
     .name-check svg {
       display: block;
-      width: 16px;
-      height: 16px;
-      margin: 4px auto;
+      width: 20px;
+      height: 20px;
+      margin: 6px auto;
     }
 
     .job-tag {
@@ -402,10 +403,10 @@
     }
 
     .page-tab {
-      height: 48px;
+      height: 56px;
       border-radius: 12px;
       background: #fff;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 600;
     }
 
@@ -469,6 +470,50 @@
 
     .dps-line.is-muted { color: var(--muted); }
     .dps-line.is-alert { color: #8f2d2d; }
+
+    .host-panel .dps-head h2 {
+      font-size: 16px;
+    }
+
+    .host-readout {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .host-readout .dps-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 6px;
+      row-gap: 4px;
+      font-size: 16px;
+      line-height: 26px;
+    }
+
+    .host-text,
+    .host-name {
+      font-size: 16px;
+      line-height: 26px;
+    }
+
+    .host-name {
+      color: rgba(28, 43, 51, 0.82);
+      font-weight: 500;
+    }
+
+    .host-seat {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      margin: 0;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+    }
 
     .dps-bars {
       display: flex;
@@ -575,18 +620,18 @@
     .boss-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 3px 8px;
+      gap: 8px;
+      min-height: 52px;
+      padding: 8px 10px;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 10px;
       background: #fff;
     }
 
     .boss-row h2 {
-      flex: 0 0 36px;
+      flex: 0 0 42px;
       margin: 0;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
     }
 
@@ -608,9 +653,9 @@
     .timer-list {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
       margin: 0;
-      padding: 4px;
+      padding: 6px;
       list-style: none;
     }
 
@@ -623,9 +668,9 @@
     .timer-row {
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 4px;
-      border-radius: 6px;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 8px;
       background: #f7f8fa;
     }
 
@@ -634,13 +679,13 @@
       align-items: center;
       gap: 4px;
       min-width: 0;
-      flex: 0 1 92px;
+      flex: 0 1 108px;
     }
 
     .timer-name {
       min-width: 0;
       overflow: hidden;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -649,17 +694,17 @@
     .timer-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 3px;
+      gap: 6px;
     }
 
     .timer-btn {
-      height: 22px;
-      padding: 0 6px;
+      height: 36px;
+      padding: 0 12px;
       border: 1px solid transparent;
-      border-radius: 5px;
+      border-radius: 8px;
       background: #fff;
       color: var(--ink);
-      font-size: 11px;
+      font-size: 14px;
       white-space: nowrap;
     }
 
@@ -1099,13 +1144,13 @@
       }
     }
 
-    /** 这次要导入的角色名，按名单从上到下。 */
+    /** 2026-12-15 问卷名单，已去掉重复的 route318。按问卷从上到下。 */
     const ROSTER_NAMES = [
-      "xdoom", "meguru", "zhang001", "Abys", "Febuxostat", "CialloQwQ",
-      "CidKageno", "coldsan", "coloN", "coolcc", "DanielYYY", "ezGun",
-      "firepoker", "Frien", "GrisP", "hextohb", "honeyss", "Shinseiouka",
-      "kayny", "kiriko", "linzbatman", "NoSee", "Oceanlady", "paladinbear",
-      "playplay", "Sasha2", "Sylvanor", "tinplate", "zeaumean", "SCAR79"
+      "HextoHB", "Coldsan", "Sylvanor", "OceanLady", "ezGun", "Kirikoo",
+      "CoolCC", "zhang001", "route318", "xDoom", "GrisP", "Meguru",
+      "KaynY", "playplay", "Abys", "Firepoker", "oYwYo", "NoSee",
+      "HoneySS", "Febuxostat", "ColooooooN", "Sukio", "Sasha2", "Ash5717",
+      "CialloQwQ", "Luckmy", "MMbang", "linzbatman", "gimbalance", "XYUX"
     ];
 
     /**
@@ -1113,7 +1158,7 @@
      * @returns {boolean}
      */
     function importRosterOnce() {
-      const mark = "roster-2026-11-25";
+      const mark = "roster-2026-12-15";
       if (localStorage.getItem("online-team-import") === mark) return false;
       groups = createDefaultGroups();
       const seats = groups.flatMap((group) => group.members);
@@ -2061,13 +2106,84 @@
     }
 
     /**
-     * 口令里怎么称呼这个人。有角色名就带上座位。
+     * 口令里怎么称呼这个人。座位和名字用分隔符包起来，画的时候再拆成标签。
      * @param {{code: string, label: string}} person
      * @returns {string}
      */
     function callName(person) {
-      if (person.label && person.label !== person.code) return person.code + " " + person.label;
-      return person.code;
+      const name = person.label && person.label !== person.code ? person.label : "";
+      return "\uE000" + person.code + "\uE001" + name + "\uE002";
+    }
+
+    /** 同一句里的 1 到 6 号用不同颜色，方便把座位分开。 */
+    const SEAT_COLORS = ["#0059ef", "#0f8a5f", "#c47b12", "#7a4dd6", "#c4313b", "#0f6b66"];
+
+    /**
+     * 编号按座位号上色。B1 和 B6 不会是同一个颜色。
+     * @param {string} code
+     * @returns {string}
+     */
+    function seatColor(code) {
+      const seat = Number(String(code).slice(1));
+      if (!seat || seat < 1) return SEAT_COLORS[0];
+      return SEAT_COLORS[(seat - 1) % SEAT_COLORS.length];
+    }
+
+    /**
+     * 把一句口令画成文字、编号标签和弱化的名字。
+     * @param {HTMLElement} row
+     * @param {string} line
+     */
+    /**
+     * 一句口令里的普通文字。去掉标记两侧的空白，间距交给行的 gap。
+     * @param {HTMLElement} row
+     * @param {string} text
+     */
+    function appendHostText(row, text) {
+      let value = text.replace(/\s+/g, " ").trim();
+      if (!value) return;
+      const lead = value.match(/^([，。、；：！？]+)([\s\S]*)$/);
+      if (lead && row.lastElementChild && !row.lastElementChild.classList.contains("host-seat")) {
+        row.lastElementChild.append(document.createTextNode(lead[1]));
+        value = lead[2].trim();
+        if (!value) return;
+      }
+      const span = document.createElement("span");
+      span.className = "host-text";
+      span.textContent = value;
+      row.append(span);
+    }
+
+    /**
+     * 把一句口令画成文字、编号标签和名字，整行垂直居中。
+     * @param {HTMLElement} row
+     * @param {string} line
+     */
+    function appendHostLine(row, line) {
+      const pattern = /\uE000([^\uE001]+)\uE001([^\uE002]*)\uE002/g;
+      let last = 0;
+      let match = pattern.exec(line);
+      while (match) {
+        if (match.index > last) appendHostText(row, line.slice(last, match.index));
+        const code = match[1];
+        const name = match[2];
+        const tag = document.createElement("span");
+        const color = seatColor(code);
+        tag.className = "host-seat";
+        tag.textContent = code;
+        tag.style.color = color;
+        tag.style.background = "color-mix(in srgb, " + color + " 16%, #fff)";
+        row.append(tag);
+        if (name) {
+          const who = document.createElement("span");
+          who.className = "host-name";
+          who.textContent = name;
+          row.append(who);
+        }
+        last = match.index + match[0].length;
+        match = pattern.exec(line);
+      }
+      if (last < line.length) appendHostText(row, line.slice(last));
     }
 
     /**
@@ -2199,37 +2315,255 @@
     }
 
     /**
-     * 把最多 5 个死人集中到一个活着的主教队里，一发复活。本队已经在一起就不用换队。
-     * @param {{id: string, code: string, groupIndex: number, groupName: string, label: string}} bishop
-     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, label: string}>} batch
-     * @param {Array<{id: string, code: string, groupIndex: number, groupName: string, short: string, label: string}>} people
+     * 这批死人里，主教所在组是不是占了多数。
+     * @param {Array<{groupIndex: number}>} batch
+     * @param {number} groupIndex
+     * @returns {boolean}
+     */
+    function hasMajorityAt(batch, groupIndex) {
+      const count = batch.filter((person) => person.groupIndex === groupIndex).length;
+      return count * 2 > batch.length;
+    }
+
+    /**
+     * 死人分散时，主教离队建新队再拉人。
+     * @param {{groupName: string, label: string, code: string}} bishop
+     * @param {Array<{groupName: string, label: string, code: string}>} batch
+     * @returns {string[]}
+     */
+    function newPartyLines(bishop, batch) {
+      const who = batch.map((person) => person.groupName + " " + callName(person)).join("、");
+      const names = batch.map(callName).join("、");
+      return [
+        bishop.groupName + " " + callName(bishop) + " 先离队，创建新队伍。",
+        who + " 离队，加入 " + callName(bishop) + "。",
+        callName(bishop) + " 复活 " + names + "。",
+        "复活后各自回原组。"
+      ];
+    }
+
+    /**
+     * 大部分死人已经在主教这组。活人先退组腾位，其余死人加进来，复活后还原。
+     * 腾不出位置时改走新建队伍。
+     * @param {{id: string, groupIndex: number, groupName: string, label: string, code: string}} bishop
+     * @param {Array<{id: string, groupIndex: number, groupName: string, label: string, code: string}>} batch
+     * @param {Array<{id: string, groupIndex: number, short: string, code: string, groupName: string, label: string}>} people
+     * @returns {string[]}
+     */
+    function joinHomeLines(bishop, batch, people) {
+      const incoming = batch.filter((person) => person.groupIndex !== bishop.groupIndex);
+      const party = people.filter((person) => person.groupIndex === bishop.groupIndex);
+      const needLeave = Math.max(0, party.length + incoming.length - 6);
+      const keep = new Set([bishop.id].concat(batch.filter((person) => person.groupIndex === bishop.groupIndex).map((person) => person.id)));
+      const leavers = pickLeavers(party, needLeave, keep);
+      if (leavers.length < needLeave) return newPartyLines(bishop, batch);
+      const names = batch.map(callName).join("、");
+      const lines = [];
+      if (leavers.length) {
+        lines.push(leavers.map((person) => person.groupName + " " + callName(person)).join("、") + " 先离队，腾出位置。");
+      }
+      lines.push(incoming.map((person) => person.groupName + " " + callName(person)).join("、") + " 离队，加入 " + bishop.groupName + " " + callName(bishop) + "。");
+      lines.push(bishop.groupName + " " + callName(bishop) + " 复活 " + names + "。");
+      const back = [incoming.map(callName).join("、") + " 回原组"];
+      if (leavers.length) back.push(leavers.map(callName).join("、") + " 回 " + bishop.groupName);
+      lines.push("复活后 " + back.join("，") + "。");
+      return lines;
+    }
+
+    /**
+     * 同一组的死人尽量整组留在一起。超过 5 个才拆开。
+     * @param {Array<{groupIndex: number}>} dead
+     * @returns {Array<Array<{groupIndex: number}>>}
+     */
+    function deadPiles(dead) {
+      const map = new Map();
+      dead.forEach((person) => {
+        if (!map.has(person.groupIndex)) map.set(person.groupIndex, []);
+        map.get(person.groupIndex).push(person);
+      });
+      const piles = [];
+      map.forEach((members) => {
+        for (let index = 0; index < members.length; index += 5) piles.push(members.slice(index, index + 5));
+      });
+      return piles;
+    }
+
+    /**
+     * 这一发拉到 host 组要挪几个人。host 为 -1 表示主教另建新队。
+     * @param {Array<{id: string, groupIndex: number}>} members
+     * @param {number} host
+     * @param {{id: string, groupIndex: number}} bishop
+     * @param {Array<{id: string, groupIndex: number}>} people
+     * @returns {number}
+     */
+    function castMoveCost(members, host, bishop, people) {
+      if (host < 0) return 1 + members.length;
+      const incoming = members.filter((person) => person.groupIndex !== host).length;
+      const bishopOutside = bishop.groupIndex !== host ? 1 : 0;
+      const party = people.filter((person) => person.groupIndex === host);
+      const needKick = Math.max(0, party.length + incoming + bishopOutside - 6);
+      const kickable = party.filter((person) => person.id !== bishop.id && !isMarkedDead(person.id)).length;
+      if (needKick > kickable) return Infinity;
+      return incoming + bishopOutside + needKick;
+    }
+
+    /**
+     * 给几堆死人找主教和落点，操作数最少的方案。
+     * @param {Array<Array<{id: string, groupIndex: number}>>} lists
+     * @param {Array<{id: string, groupIndex: number}>} people
+     * @param {Array<{id: string, groupIndex: number}>} bishops
+     * @returns {{cost: number, casts: Array<{members: Array<*>, host: number, bishop: object, cost: number}>} | null}
+     */
+    function staffCasts(lists, people, bishops) {
+      let best = null;
+      const used = new Set();
+      /**
+       * @param {number} index
+       * @param {number} cost
+       * @param {Array<{members: Array<*>, host: number, bishop: object, cost: number}>} chosen
+       */
+      function walk(index, cost, chosen) {
+        if (best && cost >= best.cost) return;
+        if (index === lists.length) {
+          best = { cost: cost, casts: chosen.slice() };
+          return;
+        }
+        const members = lists[index];
+        const hosts = [-1];
+        members.forEach((person) => {
+          if (hosts.indexOf(person.groupIndex) < 0) hosts.push(person.groupIndex);
+        });
+        bishops.forEach((bishop) => {
+          if (hosts.indexOf(bishop.groupIndex) < 0) hosts.push(bishop.groupIndex);
+        });
+        bishops.forEach((bishop) => {
+          if (used.has(bishop.id)) return;
+          hosts.forEach((host) => {
+            const move = castMoveCost(members, host, bishop, people);
+            if (!isFinite(move)) return;
+            used.add(bishop.id);
+            chosen.push({ members: members, host: host, bishop: bishop, cost: move });
+            walk(index + 1, cost + move, chosen);
+            chosen.pop();
+            used.delete(bishop.id);
+          });
+        });
+      }
+      walk(0, 0, []);
+      return best;
+    }
+
+    /**
+     * 超过 5 个死人时，按最少换队把他们分成若干发，每发最多 5 人。
+     * 两组就各组原地复活；更多组就并成最少的几发，而不是先凑满 5 人。
+     * @param {Array<{id: string, groupIndex: number}>} dead
+     * @param {Array<{id: string, groupIndex: number}>} people
+     * @param {Array<{id: string, groupIndex: number}>} bishops
+     * @returns {{casts: Array<{members: Array<*>, host: number, bishop: object, cost: number}>} | null}
+     */
+    function planConvenientCasts(dead, people, bishops) {
+      const piles = deadPiles(dead);
+      const waveCount = Math.ceil(dead.length / 5);
+      const bins = Array.from({ length: waveCount }, () => []);
+      let best = null;
+      /**
+       * @param {number} index
+       */
+      function assign(index) {
+        if (index === piles.length) {
+          const lists = bins.map((bin) => bin.reduce((all, pile) => all.concat(pile), [])).filter((list) => list.length);
+          if (!lists.length || !bishops.length) return;
+          const limit = Math.min(lists.length, bishops.length);
+          const picked = [];
+          /**
+           * @param {number} start
+           */
+          function choose(start) {
+            if (picked.length === limit) {
+              const staffed = staffCasts(picked.map((slot) => lists[slot]), people, bishops);
+              if (!staffed) return;
+              const covered = staffed.casts.reduce((sum, cast) => sum + cast.members.length, 0);
+              const full = covered === dead.length ? 0 : 1;
+              const rank = full * 10000 + staffed.cost * 100 - covered;
+              if (!best || rank < best.rank) best = { rank: rank, casts: staffed.casts };
+              return;
+            }
+            for (let slot = start; slot < lists.length; slot += 1) {
+              picked.push(slot);
+              choose(slot + 1);
+              picked.pop();
+            }
+          }
+          choose(0);
+          return;
+        }
+        for (let bin = 0; bin < bins.length; bin += 1) {
+          if (bin > 0 && !bins[bin - 1].length) continue;
+          const size = bins[bin].reduce((sum, pile) => sum + pile.length, 0);
+          if (size + piles[index].length > 5) continue;
+          bins[bin].push(piles[index]);
+          assign(index + 1);
+          bins[bin].pop();
+        }
+      }
+      assign(0);
+      if (!best) return null;
+      best.casts.sort((a, b) => a.cost - b.cost || a.bishop.groupIndex - b.bishop.groupIndex);
+      return best;
+    }
+
+    /**
+     * 把已经分好的一发画成口令。
+     * @param {{members: Array<{id: string, groupIndex: number, groupName: string, label: string, code: string}>, host: number, bishop: {id: string, groupIndex: number, groupName: string, label: string, code: string}}} cast
+     * @param {Array<{id: string, groupIndex: number, groupName: string, short: string, label: string, code: string}>} people
+     * @returns {string[]}
+     */
+    function linesForCast(cast, people) {
+      const bishop = cast.bishop;
+      const batch = cast.members;
+      if (cast.host < 0) return newPartyLines(bishop, batch);
+      const home = people.find((person) => person.groupIndex === cast.host);
+      const hostName = home ? home.groupName : bishop.groupName;
+      const incoming = batch.filter((person) => person.groupIndex !== cast.host);
+      const bishopOutside = bishop.groupIndex !== cast.host;
+      const names = batch.map(callName).join("、");
+      if (!incoming.length && !bishopOutside) {
+        return [hostName + " " + callName(bishop) + " 直接复活本队 " + names + "。"];
+      }
+      const party = people.filter((person) => person.groupIndex === cast.host);
+      const needLeave = Math.max(0, party.length + incoming.length + (bishopOutside ? 1 : 0) - 6);
+      const leavers = pickLeavers(party, needLeave, new Set(bishopOutside ? [] : [bishop.id]));
+      const lines = [];
+      if (leavers.length) {
+        lines.push(leavers.map((person) => person.groupName + " " + callName(person)).join("、") + " 先离队，腾出位置。");
+      }
+      const joiners = [];
+      if (bishopOutside) joiners.push(bishop.groupName + " " + callName(bishop));
+      incoming.forEach((person) => joiners.push(person.groupName + " " + callName(person)));
+      const anchor = bishopOutside ? hostName : hostName + " " + callName(bishop);
+      lines.push(joiners.join("、") + " 离队，加入 " + anchor + "。");
+      lines.push(callName(bishop) + " 复活 " + names + "。");
+      const back = [];
+      if (incoming.length) back.push(incoming.map(callName).join("、") + " 回原组");
+      if (bishopOutside) back.push(callName(bishop) + " 回 " + bishop.groupName);
+      if (leavers.length) back.push(leavers.map(callName).join("、") + " 回 " + hostName);
+      if (back.length) lines.push("复活后 " + back.join("，") + "。");
+      return lines;
+    }
+
+    /**
+     * 一发复活的口令。同组原地复活；大部分同组就腾活人再拉人；分散才新建队伍。
+     * @param {{id: string, groupIndex: number, groupName: string, label: string, code: string}} bishop
+     * @param {Array<{id: string, groupIndex: number, groupName: string, label: string, code: string}>} batch
+     * @param {Array<{id: string, groupIndex: number, short: string, code: string, groupName: string, label: string}>} people
      * @returns {string[]}
      */
     function gatherLines(bishop, batch, people) {
-      const local = batch.filter((person) => person.groupIndex === bishop.groupIndex);
-      const incoming = batch.filter((person) => person.groupIndex !== bishop.groupIndex);
-      const names = batch.map(callName).join("、");
-      if (!incoming.length) {
-        return [bishop.groupName + " " + callName(bishop) + " 直接复活本队 " + names + "。"];
+      if (batch.every((person) => person.groupIndex === bishop.groupIndex)) {
+        return [bishop.groupName + " " + callName(bishop) + " 直接复活本队 " + batch.map(callName).join("、") + "。"];
       }
-      const party = people.filter((person) => person.groupIndex === bishop.groupIndex);
-      const stay = new Set([bishop.id].concat(local.map((person) => person.id)));
-      const blocking = party.filter((person) => !stay.has(person.id));
-      const needLeave = Math.max(0, party.length + incoming.length - 6);
-      const living = pickLeavers(blocking, needLeave, new Set());
-      const leavers = living.length >= needLeave ? living : living.concat(blocking.filter((person) => isMarkedDead(person.id)).slice(0, needLeave - living.length));
-      const lines = [];
-      if (leavers.length) {
-        lines.push(leavers.map((person) => person.groupName + " " + callName(person)).join("、") + " 先离队，给集中复活腾位置。");
-      } else if (needLeave > 0) {
-        lines.push(bishop.groupName + " 已经满员，腾不出位置放进别的队的死人。");
-      }
-      lines.push(incoming.map((person) => person.groupName + " " + callName(person)).join("、") + " 离队，加入 " + bishop.groupName + " " + callName(bishop) + "。");
-      lines.push(bishop.groupName + " " + callName(bishop) + " 复活 " + names + "。一队 6 人，这发最多复活 5 个。");
-      const back = ["复活后 " + incoming.map(callName).join("、") + " 离队回原组"];
-      if (leavers.length) back.push("腾位的人回 " + bishop.groupName);
-      lines.push(back.join("，") + "。");
-      return lines;
+      if (hasMajorityAt(batch, bishop.groupIndex)) return joinHomeLines(bishop, batch, people);
+      return newPartyLines(bishop, batch);
     }
 
     /**
@@ -2304,14 +2638,14 @@
         lines.push.apply(lines, describeTl(bucc, batch, people, spentIds));
       });
       if (queue.length) lines.push(queue.map(callName).join("、") + " 这一发 tl 带不走，要等下一轮。");
-      lines.push("tl 放完后复活转好。多组都有死人时，只组 1 个活着的主教和最多 5 个死人，一发复活，不要每队各放一次。");
+      lines.push("tl 放完后复活转好。同一组原地复活；大部分在同一组就先腾一个活人再拉人；人分散才由主教离队建新队。不要每队各放一次。");
       return lines;
     }
 
     /**
      * 有人死亡时，主持该怎么复活。
-     * 只有一队有死人，并且主教就在这队，直接复活。
-     * 多队都有死人时，集中成 1 个活主教加最多 5 个死人，一发复活，省下别的主教。
+     * 不超过 5 人时：同组原地复活，大部分同组就腾活人再拉人，分散才新建队伍。
+     * 超过 5 人时反正要分多发，按现有分组就近拆开，不再先凑满 5 人。
      * 复活都在冷却就去吃 tl。复活和 tl 都在冷却就报还要撑多久。
      * @param {number} now
      * @returns {{tone: "ok"|"go"|"alert", lines: string[]}}
@@ -2328,11 +2662,25 @@
       const ready = bishops.filter((person) => bishopCanRes(person, now));
       const lines = [];
       let remaining = dead.slice();
-      const casters = ready.slice().sort((a, b) => {
+      let casters = ready.slice().sort((a, b) => {
         const count = (bishop) => dead.filter((person) => person.groupIndex === bishop.groupIndex).length;
         return count(b) - count(a);
       });
       const used = new Set();
+      if (remaining.length > 5) {
+        const open = casters.filter((bishop) => !isMarkedDead(bishop.id));
+        const planned = planConvenientCasts(remaining, people, open);
+        if (planned) {
+          planned.casts.forEach((cast) => {
+            if (lines.length) lines.push("接着下一发。");
+            lines.push.apply(lines, linesForCast(cast, people));
+            used.add(cast.bishop.id);
+            const batchIds = new Set(cast.members.map((person) => person.id));
+            remaining = remaining.filter((person) => !batchIds.has(person.id));
+          });
+          casters = casters.filter((bishop) => !used.has(bishop.id));
+        }
+      }
       let guard = 0;
       while (remaining.length && casters.length && guard < 12) {
         guard += 1;
@@ -2343,7 +2691,7 @@
         if (!batch.length) continue;
         const batchIds = new Set(batch.map((person) => person.id));
         remaining = remaining.filter((person) => !batchIds.has(person.id));
-        if (lines.length) lines.push("接着用下一发，还是 1 个主教加最多 5 个死人。");
+        if (lines.length) lines.push("接着下一发。");
         lines.push.apply(lines, gatherLines(bishop, batch, people));
         batch.forEach((person) => {
           if (person.short !== "bs" || used.has(person.id) || !skillReady(person.id, "res", now)) return;
@@ -2398,7 +2746,7 @@
       plan.lines.forEach((line) => {
         const row = document.createElement("p");
         row.className = "dps-line" + (plan.tone === "alert" ? " is-alert" : "");
-        row.textContent = line;
+        appendHostLine(row, line);
         readout.append(row);
       });
     }
@@ -2970,7 +3318,7 @@
       button.disabled = true;
       avatarStamp = String(Date.now());
       statusEl.textContent = "正在刷新 " + members.length + " 人";
-      await runPool(members, 4, (member) => confirmMember(member));
+      await runPool(members, 2, (member) => confirmMember(member));
       const failed = members.filter((member) => member.lookup !== "found").length;
       statusEl.textContent = failed ? "已刷新，" + failed + " 人没查到" : "已刷新 " + members.length + " 人";
       button.disabled = false;
@@ -2983,7 +3331,7 @@
       const pending = groups.flatMap((group) => group.members).filter((member) => {
         return isRealName(member.name) && member.lookup !== "found" && member.lookup !== "loading";
       });
-      pending.forEach((member) => confirmMember(member));
+      runPool(pending, 2, (member) => confirmMember(member));
     }
 
     document.getElementById("refresh-roster").addEventListener("click", () => {
