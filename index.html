@@ -5,55 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>在线组队</title>
   <style>
+    /*
+     * 仍用 @rpgjs/ui-css crystal 的青玉和金色，底改成白。
+     * https://v5.rpgjs.dev/gui/theming
+     */
     :root {
       --ink: #1c2b33;
-      --muted: rgba(28, 43, 51, 0.55);
-      --line: rgba(28, 43, 51, 0.12);
-      --bg: #f3f5f7;
+      --muted: #5c6b73;
+      --line: #e4e0d8;
+      --bg: #f7f9fd;
       --card: #ffffff;
-      --brand: #0059ef;
-      --focus: 0 0 0 2px rgba(0, 89, 239, 0.16);
+      --card-2: #f7f8fa;
+      --well: #f5f8fc;
+      --brand: #147a94;
+      --gold: #8a6230;
+      --gold-2: #c4a15a;
+      --success: #0f8a5f;
+      --focus: 0 0 0 2px color-mix(in srgb, #147a94 24%, transparent);
       --danger: #c4313b;
+      --inset: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(28 43 51 / 6%);
+      --shadow: 0 8px 24px rgb(28 43 51 / 6%);
     }
 
     * { box-sizing: border-box; }
 
-    ::selection { background: rgba(0, 89, 239, 0.18); }
+    ::selection { background: color-mix(in srgb, var(--brand) 35%, transparent); }
 
     body {
       margin: 0;
       min-height: 100vh;
       color: var(--ink);
       background: var(--bg);
+      color-scheme: light;
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
     .page {
       max-width: 1680px;
       margin: 0 auto;
-      padding: 28px 24px 48px;
+      padding: 16px 24px 48px;
     }
 
     .top {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 22px;
-      font-weight: 600;
-    }
-
-    .hint {
-      margin: 0;
-      max-width: 760px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
+      margin-bottom: 0;
     }
 
     .actions {
@@ -65,18 +59,21 @@
     }
 
     button {
-      height: 40px;
+      height: 44px;
       padding: 0 16px;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--card-2), var(--card));
       color: var(--ink);
       font: inherit;
       font-size: 15px;
+      box-shadow: var(--inset);
       cursor: pointer;
     }
 
-    button:hover { background: rgba(28, 43, 51, 0.04); }
+    button:hover { border-color: var(--gold-2); color: var(--gold); }
+
+    #reset:hover { color: var(--danger); }
 
     button:focus { outline: none; }
 
@@ -104,7 +101,8 @@
     .group {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 4px;
+      box-shadow: var(--shadow);
       overflow: hidden;
     }
 
@@ -114,7 +112,12 @@
       gap: 8px;
       padding: 12px 12px 10px;
       border-bottom: 1px solid var(--line);
-      border-top: 3px solid var(--accent, var(--brand));
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--accent, var(--brand)) 48%, #fff),
+        color-mix(in srgb, var(--accent, var(--brand)) 74%, #fff)
+      );
+      color: color-mix(in srgb, var(--accent, var(--brand)) 24%, #121212);
     }
 
     .group-name {
@@ -123,10 +126,11 @@
       border: 0;
       padding: 0;
       background: transparent;
-      color: var(--ink);
-      font: inherit;
-      font-size: 15px;
-      font-weight: 600;
+      color: inherit;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
     }
 
     .group-name:focus {
@@ -136,9 +140,17 @@
     }
 
     .count {
-      color: var(--muted);
+      color: color-mix(in srgb, var(--accent, var(--brand)) 32%, #4a5560);
       font-size: 12px;
       white-space: nowrap;
+    }
+
+    .group-head .captain-pick:not(.is-on) {
+      color: color-mix(in srgb, var(--accent, var(--brand)) 24%, #121212);
+    }
+
+    .group-head .captain-pick:not(.is-on):hover {
+      color: var(--gold);
     }
 
     .members {
@@ -146,7 +158,7 @@
       flex-direction: column;
       gap: 10px;
       padding: 10px;
-      background: #eef1f4;
+      background: var(--well);
     }
 
     .member {
@@ -156,17 +168,17 @@
       align-items: center;
       gap: 12px;
       padding: 12px 40px 12px 12px;
-      border: 1px solid rgba(28, 43, 51, 0.06);
-      border-radius: 18px;
+      border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+      border-radius: 6px;
       background: #fff;
-      box-shadow: 0 1px 2px rgba(28, 43, 51, 0.04), 0 8px 18px rgba(28, 43, 51, 0.05);
+      box-shadow: var(--inset);
     }
 
     .member.is-dragging { opacity: 0.45; }
 
     .member.is-over {
-      border-color: rgba(0, 89, 239, 0.45);
-      box-shadow: 0 0 0 1px rgba(0, 89, 239, 0.28);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 55%, transparent);
     }
 
     .grip {
@@ -178,7 +190,8 @@
       padding: 0;
       border: 0;
       background: transparent;
-      color: rgba(28, 43, 51, 0.28);
+      box-shadow: none;
+      color: #6d7a78;
       font-size: 18px;
       line-height: 1;
       cursor: grab;
@@ -195,13 +208,17 @@
       padding: 0;
       border: 0;
       border-radius: 16px;
-      background: #fbf8f4;
+      background: var(--well);
       overflow: hidden;
     }
 
     .member.is-found .look,
     .member.has-role .look {
-      background: color-mix(in srgb, var(--job-bg, #f6f1e6) 58%, #fff);
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--job, var(--brand)) 8%, #fff),
+        color-mix(in srgb, var(--job, var(--brand)) 16%, #fff)
+      );
     }
 
     .look img {
@@ -214,7 +231,7 @@
     }
 
     .look-empty {
-      color: rgba(28, 43, 51, 0.28);
+      color: #6d7a78;
       font-size: 12px;
       line-height: 1.3;
       text-align: center;
@@ -241,11 +258,135 @@
       height: 22px;
       padding: 0 6px;
       border-radius: 6px;
-      background: rgba(28, 43, 51, 0.06);
-      color: var(--ink);
+      background: color-mix(in srgb, var(--brand) 16%, transparent);
+      color: var(--brand);
       font-size: 12px;
       font-weight: 700;
       line-height: 22px;
+    }
+
+    .member.is-captain {
+      border: 3px solid transparent;
+      background:
+        linear-gradient(#fff, #fff) padding-box,
+        linear-gradient(145deg, #ffe07a, #f5b400 46%, #d4890a) border-box;
+      box-shadow: 0 0 0 1px #e09a12, 0 8px 16px rgb(212 137 10 / 22%);
+    }
+
+    .captain-mark {
+      display: flex;
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .captain-mark svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .captain-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 132px;
+      height: 28px;
+      padding: 0 8px;
+      font-size: 12px;
+      box-shadow: none;
+    }
+
+    .captain-pick span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .captain-pick.is-on {
+      border-color: #e0a317;
+      background: color-mix(in srgb, #ffd24a 22%, var(--card));
+    }
+
+    .captain-pick.is-on span {
+      background: linear-gradient(180deg, #ffe07a, #c47a00);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .captain-pick.is-on:hover span {
+      background: linear-gradient(180deg, #fff1b0, #e09412);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .member-invite {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      height: 26px;
+      padding: 0 8px;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .member:hover .member-invite,
+    .member-invite:focus-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .member-invite:hover,
+    .member-invite:focus-visible {
+      border-color: var(--line);
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    .captain-menu {
+      position: fixed;
+      z-index: 30;
+      width: max-content;
+      max-width: 240px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .captain-menu button {
+      display: block;
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      box-shadow: none;
+      font-size: 13px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .captain-menu button:hover {
+      border-color: transparent;
+      background: var(--well);
+      color: var(--ink);
+    }
+
+    .captain-menu button.is-on {
+      color: var(--gold);
+      font-weight: 700;
     }
 
     .job-line {
@@ -284,7 +425,7 @@
       height: 36px;
       border: 1px solid transparent;
       border-radius: 8px;
-      background: rgba(28, 43, 51, 0.04);
+      background: var(--well);
       color: var(--ink);
       font: inherit;
       font-size: 15px;
@@ -311,7 +452,7 @@
     .field.has-check { padding-right: 40px; }
 
     .field::placeholder,
-    .job-select:disabled { color: rgba(28, 43, 51, 0.35); }
+    .job-select:disabled { color: #6d7a78; }
 
     .field:hover,
     .job-select:hover,
@@ -327,7 +468,7 @@
     .job-select:focus,
     .name-check:focus-visible {
       border-color: var(--brand);
-      background: #fff;
+      background: var(--well);
       box-shadow: var(--focus);
     }
 
@@ -341,7 +482,8 @@
       border: 0;
       border-radius: 8px;
       background: transparent;
-      color: #0f8a5f;
+      box-shadow: none;
+      color: var(--success);
       cursor: pointer;
     }
 
@@ -404,16 +546,17 @@
 
     .page-tab {
       height: 56px;
-      border-radius: 12px;
-      background: #fff;
+      border-radius: 3px;
+      font-family: Georgia, "Songti SC", serif;
       font-size: 18px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.08em;
     }
 
     .page-tab.is-on {
-      border-color: var(--brand);
-      background: #e8f1ff;
-      color: var(--brand);
+      border-color: var(--gold-2);
+      background: color-mix(in srgb, var(--gold) 18%, var(--card));
+      color: var(--gold);
     }
 
     .page-panel[hidden] { display: none; }
@@ -442,11 +585,12 @@
     .dps-panel {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 6px 8px;
+      gap: 8px;
+      padding: 12px 14px;
       border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
+      border-radius: 4px;
+      background: var(--card);
+      box-shadow: var(--inset);
     }
 
     .dps-head {
@@ -469,7 +613,7 @@
     }
 
     .dps-line.is-muted { color: var(--muted); }
-    .dps-line.is-alert { color: #8f2d2d; }
+    .dps-line.is-alert { color: var(--danger); }
 
     .host-panel .dps-head h2 {
       font-size: 16px;
@@ -498,7 +642,7 @@
     }
 
     .host-name {
-      color: rgba(28, 43, 51, 0.82);
+      color: rgba(28, 43, 51, 0.72);
       font-weight: 500;
     }
 
@@ -539,13 +683,13 @@
       color: var(--ink);
     }
 
-    .dps-bar.is-over .dps-bar-time { color: #8f2d2d; }
+    .dps-bar.is-over .dps-bar-time { color: var(--danger); }
 
     .dps-track {
       height: 14px;
       overflow: hidden;
       border-radius: 7px;
-      background: #eef1f4;
+      background: var(--well);
     }
 
     .dps-fill {
@@ -553,7 +697,20 @@
       height: 100%;
     }
 
-    .dps-seg { display: block; height: 100%; }
+    .dps-seg {
+      display: block;
+      height: 100%;
+    }
+
+    .dps-seg,
+    .dps-target-fill,
+    .dps-legend i {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--bar, var(--brand)) 48%, #fff),
+        color-mix(in srgb, var(--bar, var(--brand)) 74%, #fff)
+      );
+    }
 
     .dps-legend {
       display: flex;
@@ -571,7 +728,6 @@
       height: 8px;
       margin-right: 4px;
       border-radius: 2px;
-      background: #5b9dff;
     }
 
     .dps-targets {
@@ -599,63 +755,265 @@
       height: 6px;
       overflow: hidden;
       border-radius: 3px;
-      background: #eef1f4;
+      background: var(--well);
     }
 
     .dps-target-fill {
       height: 100%;
-      background: #0059ef;
     }
 
-    .boss-grid,
     .team-grid {
       display: grid;
-      gap: 6px;
+      gap: 12px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
-    .boss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .boss-phases {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-    .team-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .boss-phase-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .boss-phase-tab {
+      height: 48px;
+      padding: 0 18px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .boss-phase-tab.is-on {
+      border-color: var(--gold-2);
+      background: color-mix(in srgb, var(--gold) 18%, var(--card));
+      color: var(--gold);
+    }
+
+    .boss-phase-detail {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .boss-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--card);
+    }
+
+    .boss-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+      align-items: start;
+    }
 
     .boss-row {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-height: 52px;
-      padding: 8px 10px;
+      gap: 10px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 12px 8px 18px;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fff;
+      border-radius: 4px;
+      background: var(--well);
     }
 
     .boss-row h2 {
-      flex: 0 0 42px;
+      flex: 0 0 52px;
       margin: 0;
       font-size: 15px;
+      font-weight: 700;
+    }
+
+    .boss-row.is-folded .boss-orbs {
+      display: none;
+    }
+
+    .boss-fold {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      z-index: 1;
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: none;
+      color: var(--ink);
+      transform: translate(-50%, -50%);
+    }
+
+    .boss-fold svg {
+      display: block;
+      width: 14px;
+      height: 14px;
+      margin: 3px auto;
+    }
+
+    .boss-row.is-folded .boss-fold svg {
+      transform: rotate(-90deg);
+    }
+
+    .boss-fold:hover {
+      border-color: var(--gold-2);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .boss-orbs {
+      display: flex;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .boss-orb {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 80px;
+      height: 80px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--well);
+      color: color-mix(in srgb, var(--orb, var(--brand)) 24%, #121212);
+      box-shadow: var(--inset);
+    }
+
+    .boss-orb.is-compact {
+      width: 64px;
+      height: 64px;
+    }
+
+    .boss-orb.is-compact .boss-orb-name {
+      max-width: 52px;
+      font-size: 12px;
+    }
+
+    .boss-orb.is-compact .boss-orb-time {
+      font-size: 11px;
+    }
+
+    .boss-orb:hover { transform: scale(1.03); }
+
+    .boss-orb.is-ready {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--orb) 48%, #fff),
+        color-mix(in srgb, var(--orb) 74%, #fff)
+      );
+    }
+
+    .boss-orb.is-running {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--orb) 74%, #fff),
+        var(--orb)
+      );
+    }
+
+    .boss-orb.is-hold {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--orb) 62%, #fff),
+        color-mix(in srgb, var(--orb) 88%, #fff)
+      );
+    }
+
+    .boss-orb-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .boss-orb-track,
+    .boss-orb-progress {
+      fill: none;
+      stroke-width: 10;
+    }
+
+    .boss-orb-track {
+      stroke: color-mix(in srgb, var(--orb) 28%, #fff);
+      stroke-linecap: round;
+    }
+
+    .boss-orb-progress {
+      stroke: var(--orb);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.2s linear;
+    }
+
+    .boss-orb-face {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .boss-orb-name {
+      max-width: 64px;
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .boss-orb-time {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
       font-weight: 600;
+      line-height: 1.1;
     }
 
     .timer-group {
       border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
+      border-radius: 4px;
+      background: var(--card);
+      box-shadow: var(--inset);
       overflow: hidden;
     }
 
     .timer-group-head {
-      padding: 4px 8px;
-      border-top: 2px solid var(--accent, var(--brand));
+      padding: 8px 10px;
       border-bottom: 1px solid var(--line);
-      font-size: 12px;
-      font-weight: 600;
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--accent, var(--brand)) 48%, #fff),
+        color-mix(in srgb, var(--accent, var(--brand)) 74%, #fff)
+      );
+      color: color-mix(in srgb, var(--accent, var(--brand)) 24%, #121212);
+      font-size: 15px;
+      font-weight: 700;
     }
 
     .timer-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 8px;
       margin: 0;
-      padding: 6px;
+      padding: 8px;
       list-style: none;
     }
 
@@ -667,51 +1025,89 @@
 
     .timer-row {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       gap: 8px;
-      padding: 6px;
-      border-radius: 8px;
-      background: #f7f8fa;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-left-width: 3px;
+      border-radius: 6px;
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--job, var(--muted)) 8%, #fff),
+        color-mix(in srgb, var(--job, var(--muted)) 16%, #fff)
+      );
     }
 
     .timer-who {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       min-width: 0;
-      flex: 0 1 108px;
     }
 
     .timer-name {
       min-width: 0;
       overflow: hidden;
+      color: color-mix(in srgb, var(--job, var(--brand)) 24%, #121212);
       font-size: 14px;
       font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    .timer-row.is-plain {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timer-row.is-plain .timer-who {
+      flex: 1 1 auto;
+    }
+
+    .timer-row.is-plain .timer-actions {
+      flex: 0 0 auto;
+    }
+
     .timer-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-skills,
+    .timer-marks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
+    }
+
+    .timer-marks {
+      padding-left: 8px;
+      border-left: 1px solid var(--line);
+    }
+
+    .timer-marks.is-only {
+      padding-left: 0;
+      border-left: 0;
     }
 
     .timer-btn {
       height: 36px;
       padding: 0 12px;
       border: 1px solid transparent;
-      border-radius: 8px;
-      background: #fff;
-      color: var(--ink);
+      border-radius: 3px;
       font-size: 14px;
       white-space: nowrap;
     }
 
     .timer-btn.is-hold {
-      border-color: #c2410c;
-      background: #fff4ed;
-      color: #9a3412;
+      border-color: var(--gold);
+      background: color-mix(in srgb, var(--gold) 18%, var(--card));
+      color: var(--gold);
     }
 
     .timer-btn.is-running {
@@ -720,21 +1116,21 @@
     }
 
     .timer-btn.is-ready {
-      border-color: #0f8a5f;
-      background: #e8f7ee;
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 16%, var(--card));
       color: #0f6b3c;
     }
 
     .timer-btn.is-mark {
       border-color: var(--danger);
-      background: #fdecec;
+      background: color-mix(in srgb, var(--danger) 16%, var(--card));
       color: var(--danger);
     }
 
     @media (max-width: 1100px) {
       .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .boss-grid,
       .team-grid { grid-template-columns: 1fr; }
+      .boss-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 680px) {
@@ -745,12 +1141,17 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <linearGradient id="captain-crown-fill" x1="2" y1="1" x2="22" y2="23" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff4b0"/>
+        <stop offset="0.38" stop-color="#ffc400"/>
+        <stop offset="1" stop-color="#c47a00"/>
+      </linearGradient>
+    </defs>
+  </svg>
   <div class="page">
     <header class="top">
-      <div>
-        <h1>在线组队</h1>
-        <p class="hint">上面两个标签切换整页。技能计时跟着组队里的职业变化。</p>
-      </div>
       <div class="page-tabs" role="tablist">
         <button type="button" class="page-tab is-on" role="tab" id="tab-team" data-tab="team" aria-selected="true" aria-controls="panel-team">组队</button>
         <button type="button" class="page-tab" role="tab" id="tab-timer" data-tab="timer" aria-selected="false" aria-controls="panel-timer">技能计时</button>
@@ -758,7 +1159,7 @@
     </header>
     <section class="page-panel" id="panel-team" data-panel="team" role="tabpanel" aria-labelledby="tab-team">
       <div class="panel-head">
-        <p class="panel-note">输入角色名后，框右侧会出现勾。点勾或回车会向 L 服查询。名字留空时，用职业下拉标明这个空位需要什么角色。</p>
+        <p class="panel-note">输入角色名后，框右侧会出现勾。点勾或回车会向 L 服查询。名字留空时，用职业下拉标明这个空位需要什么角色。队名旁的「设队长」指定本队一位队长。队长名字和旁边的皇冠是同一套金色，队长卡片整圈描金边。每个人右下角的「邀请」只复制这一个人的 /partyinvite。</p>
         <div class="actions">
           <span class="status" id="status" aria-live="polite"></span>
           <button type="button" id="refresh-roster" title="重新向 L 服查询已填写的角色">刷新人员</button>
@@ -771,7 +1172,7 @@
     </section>
     <section class="page-panel" id="panel-timer" data-panel="timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
       <div class="panel-head">
-        <p class="panel-note">点一下同时开始。续是效果还剩多久，冷是冷却。驱散、治疗、吹哨没有持续时间。dp 是 ≤60% 的 300 秒，dp低 是 ≤30% 的 180 秒。左人杖砸、闪电、吼没有冷却，只记眩晕、封印和缓速。本体音符只有 10 秒诱惑。</p>
+        <p class="panel-note">按鸟后打法只看当前阶段的雕像。点圆钮开始计时，圆环走完就是冷却转好。换阶段不会清掉已经在走的冷却。左人杖砸、闪电、吼没有冷却，圆环记的是眩晕、封印和缓速。死亡点一下开始 10 分钟倒计时，再点一下取消。</p>
       </div>
       <div id="timers"></div>
     </section>
@@ -783,8 +1184,22 @@
     /** 上一版只有姓名和手填职业，打开时把姓名迁过来。 */
     const LEGACY_KEY = "online-team-board-v1";
 
-    /** 每组左侧色条，只用来区分组别。 */
-    const GROUP_COLORS = ["#0059ef", "#0f8a5f", "#c47b12", "#7a4dd6", "#c4313b"];
+    /** 每队顶栏的浅色。技能组直接引用这一套，不再从旧深色往下淡。 */
+    const GROUP_COLORS = ["#6fd4f5", "#6ee0ae", "#ffc56e", "#c9b0ff", "#ff9eb8"];
+
+    /**
+     * 技能组的颜色。前五个就是五队顶栏，坐缤用队长皇冠的浅金，本体用骑士卡片的浅紫。
+     * @type {Record<string, string>}
+     */
+    const SKILL_GROUP_COLORS = {
+      solomon: GROUP_COLORS[0],
+      munin: GROUP_COLORS[1],
+      rex: GROUP_COLORS[2],
+      ariel: GROUP_COLORS[3],
+      hugin: GROUP_COLORS[4],
+      sit: "#ffe07a",
+      body: "#eeeaf8"
+    };
 
     /**
      * L 服现有四转职业的短标和颜色。
@@ -822,6 +1237,7 @@
      * @typedef {Object} TeamGroup
      * @property {string} id
      * @property {string} name
+     * @property {string} captainId 本队队长的成员 id。没有队长时为空
      * @property {Member[]} members
      */
 
@@ -848,6 +1264,16 @@
       "Buccaneer": [
         { id: "tl", label: "tl", seconds: 20 * 60 }
       ]
+    };
+
+    /**
+     * 队友技能圆钮的颜色。单独一组高明度清新色，不沿用职业标签的深色。
+     * @type {Record<string, string>}
+     */
+    const JOB_SKILL_COLORS = {
+      hss: "#8fd6ff",
+      res: "#ffe07a",
+      tl: "#ffbe9a"
     };
 
     /**
@@ -930,11 +1356,58 @@
       }
     ];
 
+    /**
+     * 鸟后打法的雕像顺序。箭头是这一阶段的处理顺序。
+     * 阶段 1 到 5 都带着坐缤。本体单独一页，没有坐缤。
+     */
+    const BOSS_PHASES = [
+      { id: "p1", name: "阶段 1", detail: "左人 · 坐缤", groups: ["solomon", "sit"] },
+      { id: "p2", name: "阶段 2", detail: "左人 → 右人 · 坐缤", groups: ["solomon", "rex", "sit"] },
+      { id: "p3", name: "阶段 3", detail: "左鸟 → 左人 → 右人 · 坐缤", groups: ["hugin", "solomon", "rex", "sit"] },
+      { id: "p4", name: "阶段 4", detail: "左鸟 → 左人 → 右人 → 右鸟 · 坐缤", groups: ["hugin", "solomon", "rex", "munin", "sit"] },
+      { id: "p5", name: "阶段 5", detail: "左人 → 左鸟 → 中间 → 右人 → 右鸟 · 坐缤", groups: ["solomon", "hugin", "ariel", "rex", "munin", "sit"] },
+      { id: "body", name: "本体", detail: "本体", groups: ["body"] }
+    ];
+
+    const BOSS_PHASE_KEY = "online-team-boss-phase-v1";
+    const BOSS_FOLD_KEY = "online-team-boss-fold-v1";
+
+    /** @type {string} */
+    let bossPhaseId = BOSS_PHASES.some((phase) => phase.id === localStorage.getItem(BOSS_PHASE_KEY))
+      ? localStorage.getItem(BOSS_PHASE_KEY)
+      : "p1";
+
+    /**
+     * 已经收起的雕像。打死之后收起，换阶段和刷新都还记着。
+     * @returns {Set<string>}
+     */
+    function loadBossFold() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(BOSS_FOLD_KEY) || "[]");
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (err) {
+        return new Set();
+      }
+    }
+
+    /** @type {Set<string>} */
+    let bossFolded = loadBossFold();
+
+    /**
+     * 把收起的雕像写进本地，刷新后还在。
+     */
+    function saveBossFold() {
+      localStorage.setItem(BOSS_FOLD_KEY, JSON.stringify(Array.from(bossFolded)));
+    }
+
     /** 所有职业都要记录的状态。 */
     const STATUS_MARKS = [
       { id: "dead", label: "死亡" },
       { id: "dc", label: "掉线" }
     ];
+
+    /** 死亡后最多还能躺 10 分钟。到点停在 0:00，再点一次才取消。 */
+    const DEATH_MS = 10 * 60 * 1000;
 
     const TIMER_KEY = "online-team-timers-v1";
     const DPS_KEY = "online-team-dps-v1";
@@ -942,18 +1415,18 @@
     const LEFT_MAN_HP = 300000000;
     const BODY_HP = 2100000000;
     /**
-     * 剩下的雕像按种类分开。颜色跟攻略血条一致，避免整段雕像都是同一种蓝。
+     * 剩下的雕像按种类分开。颜色直接用组队顶栏那套浅色。
      * 顺序是左人、右人、左鸟、右鸟、中间。测的那一只左人已经打完，所以左人还剩 4 只。
      */
     const STATUE_PARTS = [
-      { name: "左人", hp: 4 * 300000000, color: "#5b9dff" },
-      { name: "右人", hp: 4 * 300000000, color: "#e6b325" },
-      { name: "左鸟", hp: 3 * 450000000, color: "#ff8a5b" },
-      { name: "右鸟", hp: 2 * 450000000, color: "#2fa86a" },
-      { name: "中间", hp: 600000000, color: "#b07be0" }
+      { name: "左人", hp: 4 * 300000000, color: SKILL_GROUP_COLORS.solomon },
+      { name: "右人", hp: 4 * 300000000, color: SKILL_GROUP_COLORS.rex },
+      { name: "左鸟", hp: 3 * 450000000, color: SKILL_GROUP_COLORS.hugin },
+      { name: "右鸟", hp: 2 * 450000000, color: SKILL_GROUP_COLORS.munin },
+      { name: "中间", hp: 600000000, color: SKILL_GROUP_COLORS.ariel }
     ];
     const STATUE_LEFT_HP = STATUE_PARTS.reduce((sum, part) => sum + part.hp, 0);
-    const BODY_COLOR = "#3d4c5c";
+    const BODY_COLOR = SKILL_GROUP_COLORS.body;
     const RAID_SECONDS = 90 * 60;
     /**
      * 战士按双手剑（Nise's Formula Compilation）：
@@ -992,7 +1465,7 @@
     /**
      * @typedef {Object} TimerRun
      * @property {number} startedAt
-     * @property {number} durationMs 冷却倒计时总长；死亡和掉线为 0，表示正计时。没有冷却的技能也是 0
+     * @property {number} durationMs 冷却或死亡倒计时总长。掉线为 0，表示正计时。没有冷却的技能也是 0
      * @property {number} [holdMs] 效果持续时间。没有持续效果时为 0 或不写
      * @property {"down"|"up"} mode
      */
@@ -1077,6 +1550,7 @@
       return Array.from({ length: 5 }, (_, groupIndex) => ({
         id: "g" + (groupIndex + 1),
         name: groupTitle(groupIndex),
+        captainId: "",
         members: Array.from({ length: 6 }, (_, memberIndex) => {
           const n = groupIndex * 6 + memberIndex + 1;
           return createMember("m" + String(n).padStart(2, "0"), "");
@@ -1120,11 +1594,14 @@
     function loadGroups() {
       const parsed = readStored(STORAGE_KEY) || readStored(LEGACY_KEY);
       if (!parsed) return createDefaultGroups();
-      return parsed.map((group, groupIndex) => ({
+      const loaded = parsed.map((group, groupIndex) => ({
         id: group && group.id ? group.id : "g" + (groupIndex + 1),
         name: groupTitle(groupIndex),
+        captainId: group && typeof group.captainId === "string" ? group.captainId : "",
         members: (group.members || []).slice(0, 6).map((member, memberIndex) => normalizeMember(member, groupIndex * 6 + memberIndex))
       }));
+      clearMovedCaptains(loaded);
+      return loaded;
     }
 
     /**
@@ -1225,8 +1702,138 @@
       const temp = sourceList[source.memberIndex];
       sourceList[source.memberIndex] = targetList[target.memberIndex];
       targetList[target.memberIndex] = temp;
+      clearMovedCaptains(groups);
       saveGroups();
       render();
+    }
+
+    /**
+     * 队长必须还在本组。人被换走之后，这一队的皇冠去掉。
+     * @param {TeamGroup[]} list
+     */
+    function clearMovedCaptains(list) {
+      list.forEach((group) => {
+        if (!group.members.some((member) => member.id === group.captainId)) group.captainId = "";
+      });
+    }
+
+    /**
+     * 指定或取消本队队长。一组同时只有一位。
+     * @param {number} groupIndex
+     * @param {string} memberId
+     */
+    function setCaptain(groupIndex, memberId) {
+      const group = groups[groupIndex];
+      if (!group) return;
+      group.captainId = group.captainId === memberId ? "" : memberId;
+      saveGroups();
+      render();
+    }
+
+    /** 队长皇冠。渐变定义在页面里的 #captain-crown-fill。 */
+    const CROWN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#captain-crown-fill)" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14" fill="none" stroke="#a56b16" stroke-width="2" stroke-linecap="round"/></svg>';
+
+    /** @type {HTMLElement | null} */
+    let captainMenu = null;
+
+    /**
+     * 关掉队长名单。
+     */
+    function closeCaptainMenu() {
+      if (!captainMenu) return;
+      captainMenu.remove();
+      captainMenu = null;
+    }
+
+    /**
+     * 菜单里用的称呼。没填名字时用座位号。
+     * @param {Member} member
+     * @param {number} groupIndex
+     * @param {number} memberIndex
+     * @returns {string}
+     */
+    function memberCaption(member, groupIndex, memberIndex) {
+      return member.name.trim() || seatCode(groupIndex, memberIndex);
+    }
+
+    /**
+     * 队名旁边的设队长按钮。已有队长时显示名字。
+     * @param {TeamGroup} group
+     * @param {number} groupIndex
+     * @returns {HTMLButtonElement}
+     */
+    function renderCaptainPick(group, groupIndex) {
+      const captain = group.members.find((member) => member.id === group.captainId) || null;
+      const pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "captain-pick" + (captain ? " is-on" : "");
+      pick.title = captain ? "更换或取消队长" : "指定本队队长";
+      pick.setAttribute("aria-label", pick.title);
+      pick.setAttribute("aria-haspopup", "menu");
+      if (captain) {
+        const mark = document.createElement("span");
+        mark.className = "captain-mark";
+        mark.setAttribute("aria-hidden", "true");
+        mark.innerHTML = CROWN_SVG;
+        const label = document.createElement("span");
+        label.textContent = memberCaption(captain, groupIndex, group.members.indexOf(captain));
+        pick.append(mark, label);
+      } else {
+        pick.textContent = "设队长";
+      }
+      pick.addEventListener("click", () => {
+        if (captainMenu && captainMenu.dataset.group === String(groupIndex)) {
+          closeCaptainMenu();
+          return;
+        }
+        openCaptainMenu(groupIndex, pick);
+      });
+      return pick;
+    }
+
+    /**
+     * 这个人能写进 /partyinvite 的角色名。空位和座位号不算。
+     * @param {Member} member
+     * @returns {string}
+     */
+    function memberInviteName(member) {
+      const typed = member.name.trim();
+      const name = member.lookup === "found" && member.confirmedName && typed === member.confirmedName
+        ? member.confirmedName
+        : typed;
+      return inviteName(name);
+    }
+
+    /**
+     * 打开这一队的队长名单。点某一位就设成队长，再点同一位则取消。
+     * @param {number} groupIndex
+     * @param {HTMLElement} anchor
+     */
+    function openCaptainMenu(groupIndex, anchor) {
+      closeCaptainMenu();
+      const group = groups[groupIndex];
+      if (!group) return;
+      const menu = document.createElement("div");
+      menu.className = "captain-menu";
+      menu.dataset.group = String(groupIndex);
+      menu.setAttribute("role", "menu");
+      group.members.forEach((member, memberIndex) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.setAttribute("role", "menuitemradio");
+        const on = group.captainId === member.id;
+        item.setAttribute("aria-checked", on ? "true" : "false");
+        if (on) item.classList.add("is-on");
+        item.textContent = seatCode(groupIndex, memberIndex) + "  " + memberCaption(member, groupIndex, memberIndex);
+        item.addEventListener("click", () => setCaptain(groupIndex, member.id));
+        menu.append(item);
+      });
+      document.body.append(menu);
+      const rect = anchor.getBoundingClientRect();
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8));
+      menu.style.left = left + "px";
+      menu.style.top = rect.bottom + 4 + "px";
+      captainMenu = menu;
     }
 
     /**
@@ -1533,6 +2140,7 @@
         while (team.length < teamSize) team.push(createMember("auto-" + index + "-" + team.length, ""));
         group.members = team;
       });
+      clearMovedCaptains(groups);
       saveGroups();
       statusEl.textContent = "已自动分组";
       render();
@@ -1552,6 +2160,7 @@
       groups.forEach((group, index) => {
         group.members = people.slice(index * 6, index * 6 + 6);
       });
+      clearMovedCaptains(groups);
       saveGroups();
       render();
     }
@@ -1632,6 +2241,7 @@
      * 画出全部分组。
      */
     function render() {
+      closeCaptainMenu();
       const active = document.activeElement;
       const focusId = active && active.dataset ? active.dataset.focus || "" : "";
       const caret = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
@@ -1650,7 +2260,7 @@
         const count = document.createElement("span");
         count.className = "count";
         count.textContent = group.members.length + " 人";
-        head.append(nameLabel, count);
+        head.append(nameLabel, renderCaptainPick(group, groupIndex), count);
 
         const list = document.createElement("div");
         list.className = "members";
@@ -1974,7 +2584,7 @@
           const seg = document.createElement("span");
           seg.className = "dps-seg";
           seg.style.width = (seconds / RAID_SECONDS * 100) + "%";
-          seg.style.background = part.color;
+          seg.style.setProperty("--bar", part.color);
           seg.title = part.name + " " + formatDuration(part.seconds);
           fill.append(seg);
         });
@@ -2010,7 +2620,7 @@
         const fill = document.createElement("div");
         fill.className = "dps-target-fill";
         fill.style.width = max > 0 ? (part.seconds / max * 100) + "%" : "0%";
-        fill.style.background = part.color;
+        fill.style.setProperty("--bar", part.color);
         track.append(fill);
         item.append(caption, track);
         wrap.append(item);
@@ -2061,7 +2671,7 @@
       plain.parts.forEach((part) => {
         const key = document.createElement("span");
         const swatch = document.createElement("i");
-        swatch.style.background = part.color;
+        swatch.style.setProperty("--bar", part.color);
         key.append(swatch, document.createTextNode(part.name));
         legend.append(key);
       });
@@ -2116,7 +2726,7 @@
     }
 
     /** 同一句里的 1 到 6 号用不同颜色，方便把座位分开。 */
-    const SEAT_COLORS = ["#0059ef", "#0f8a5f", "#c47b12", "#7a4dd6", "#c4313b", "#0f6b66"];
+    const SEAT_COLORS = ["#147a94", "#0f8a5f", "#8a6230", "#6a52b8", "#c4313b", "#b86a32"];
 
     /**
      * 编号按座位号上色。B1 和 B6 不会是同一个颜色。
@@ -2172,7 +2782,7 @@
         tag.className = "host-seat";
         tag.textContent = code;
         tag.style.color = color;
-        tag.style.background = "color-mix(in srgb, " + color + " 16%, #fff)";
+        tag.style.background = "color-mix(in srgb, " + color + " 14%, #fff)";
         row.append(tag);
         if (name) {
           const who = document.createElement("span");
@@ -2864,12 +3474,54 @@
     }
 
     /**
-     * 死亡和掉线是记录，再点一次取消。
+     * 掉线是记录，再点一次取消。
      * @param {string} key
      */
     function toggleMark(key) {
       if (timers[key]) delete timers[key];
       else timers[key] = { startedAt: Date.now(), durationMs: 0, mode: "up" };
+      saveTimers();
+      tickTimerLabels();
+    }
+
+    /**
+     * 是不是某人的死亡计时。
+     * @param {string} key
+     * @returns {boolean}
+     */
+    function isDeathKey(key) {
+      return key.slice(-5) === ":dead";
+    }
+
+    /**
+     * 死亡统一成 10 分钟倒计时。以前的正计时按已经过去的时间折成剩余。
+     * @param {string} key
+     * @param {TimerRun | undefined} state
+     * @param {number} now
+     * @returns {TimerRun | undefined}
+     */
+    function asDeathCountdown(key, state, now) {
+      if (!state || !isDeathKey(key)) return state;
+      if (state.mode === "down" && state.durationMs === DEATH_MS) return state;
+      const elapsed = Math.max(0, now - state.startedAt);
+      const spent = state.mode === "up" || !state.durationMs ? elapsed : Math.min(elapsed, state.durationMs);
+      timers[key] = {
+        startedAt: now - Math.min(spent, DEATH_MS),
+        durationMs: DEATH_MS,
+        holdMs: 0,
+        mode: "down"
+      };
+      saveTimers();
+      return timers[key];
+    }
+
+    /**
+     * 死亡开始 10 分钟倒计时。已经在计时就取消。
+     * @param {string} key
+     */
+    function toggleDeath(key) {
+      if (timers[key]) delete timers[key];
+      else timers[key] = { startedAt: Date.now(), durationMs: DEATH_MS, holdMs: 0, mode: "down" };
       saveTimers();
       tickTimerLabels();
     }
@@ -2881,12 +3533,22 @@
       const now = Date.now();
       Object.keys(timerButtons).forEach((key) => {
         const button = timerButtons[key];
-        const state = timers[key];
+        const state = asDeathCountdown(key, timers[key], now);
         const label = button.dataset.label || "";
+        if (button.classList.contains("boss-orb")) {
+          paintBossOrb(button, state, now);
+          return;
+        }
         button.classList.remove("is-hold", "is-running", "is-ready", "is-mark");
         if (!state) {
           button.textContent = button.dataset.clock ? label + " 可放" : label;
           if (button.dataset.clock) button.classList.add("is-ready");
+          return;
+        }
+        if (button.dataset.death) {
+          const left = Math.max(0, state.startedAt + state.durationMs - now);
+          button.textContent = label + " " + formatClock(left);
+          button.classList.add("is-mark");
           return;
         }
         if (state.mode === "down") {
@@ -2908,27 +3570,208 @@
      * 组队名单变化时重画计时卡片。
      */
     /**
-     * 每座雕像一行，技能按钮各自计时。
+     * 圆环按冷却从空走到满。没有冷却的技能，按效果持续时间走。
+     * @param {HTMLButtonElement} button
+     * @param {TimerRun | undefined} state
+     * @param {number} now
+     */
+    function paintBossOrb(button, state, now) {
+      const label = button.dataset.label || "";
+      const timeEl = button.querySelector(".boss-orb-time");
+      const ring = button.querySelector(".boss-orb-progress");
+      button.classList.remove("is-hold", "is-running", "is-ready");
+      let kind = "ready";
+      let timeText = "";
+      let ratio = 1;
+      if (state && state.mode === "down") {
+        const cd = state.durationMs || 0;
+        const hold = state.holdMs || 0;
+        const cdLeft = cd > 0 ? state.startedAt + cd - now : 0;
+        const holdLeft = hold > 0 ? state.startedAt + hold - now : 0;
+        const total = cd > 0 ? cd : hold;
+        const left = cd > 0 ? cdLeft : holdLeft;
+        if (total > 0 && left > 0) {
+          ratio = Math.max(0, Math.min(1, (now - state.startedAt) / total));
+          timeText = formatClock(left);
+          kind = holdLeft > 0 ? "hold" : "running";
+        } else if (cd > 0 && holdLeft > 0) {
+          timeText = "续" + formatClock(holdLeft);
+        }
+      }
+      if (kind === "hold") button.classList.add("is-hold");
+      else if (kind === "running") button.classList.add("is-running");
+      else button.classList.add("is-ready");
+      if (timeEl) {
+        timeEl.textContent = timeText;
+        timeEl.hidden = !timeText;
+      }
+      if (ring) {
+        const circ = Number(ring.getAttribute("data-circ")) || 0;
+        ring.style.strokeDashoffset = String(circ * (1 - ratio));
+      }
+      button.setAttribute("aria-label", timeText ? label + " " + timeText : label);
+    }
+
+    /**
+     * 一座雕像一个颜色，直接用组队顶栏的浅色。
+     * @param {string} groupId
+     * @returns {string}
+     */
+    function bossSkillTone(groupId) {
+      return SKILL_GROUP_COLORS[groupId] || SKILL_GROUP_COLORS.body;
+    }
+
+    /**
+     * 圆形技能钮。中间是名字和剩余时间，外圈是进度。
+     * @param {string} key
+     * @param {string} label
+     * @param {() => void} onClick
+     * @param {string} title
+     * @param {string} groupId
+     * @param {string} [color] 指定环的颜色。职业技能传职业色，雕像不传则按雕像取色。
+     * @returns {HTMLButtonElement}
+     */
+    function makeBossOrb(key, label, onClick, title, groupId, color) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "boss-orb is-ready";
+      button.dataset.label = label;
+      button.dataset.clock = "1";
+      button.title = title || label;
+      button.style.setProperty("--orb", color || bossSkillTone(groupId));
+      const radius = 54;
+      const circ = 2 * Math.PI * radius;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "boss-orb-svg");
+      svg.setAttribute("viewBox", "0 0 120 120");
+      svg.setAttribute("aria-hidden", "true");
+      const track = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      track.setAttribute("class", "boss-orb-track");
+      track.setAttribute("cx", "60");
+      track.setAttribute("cy", "60");
+      track.setAttribute("r", String(radius));
+      const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      ring.setAttribute("class", "boss-orb-progress");
+      ring.setAttribute("cx", "60");
+      ring.setAttribute("cy", "60");
+      ring.setAttribute("r", String(radius));
+      ring.setAttribute("data-circ", String(circ));
+      ring.style.strokeDasharray = String(circ);
+      ring.style.strokeDashoffset = "0";
+      svg.append(track, ring);
+      const face = document.createElement("span");
+      face.className = "boss-orb-face";
+      const name = document.createElement("span");
+      name.className = "boss-orb-name";
+      name.textContent = label;
+      const time = document.createElement("span");
+      time.className = "boss-orb-time";
+      time.hidden = true;
+      face.append(name, time);
+      button.append(svg, face);
+      button.addEventListener("click", onClick);
+      timerButtons[key] = button;
+      return button;
+    }
+
+    /**
+     * 换阶段时卸掉上一页的圆钮，避免计时刷到已经不在页面上的按钮。
+     */
+    function clearBossOrbs() {
+      Object.keys(timerButtons).forEach((key) => {
+        if (key.indexOf("boss:") === 0) delete timerButtons[key];
+      });
+    }
+
+    /**
+     * 只画出当前阶段的雕像。冷却数据还在，切回来会接着走。
+     * @param {HTMLElement} wrap
+     */
+    function paintBossStage(wrap) {
+      clearBossOrbs();
+      const previous = wrap.querySelector(".boss-stage");
+      if (previous) previous.remove();
+      const phase = BOSS_PHASES.find((item) => item.id === bossPhaseId) || BOSS_PHASES[0];
+      bossPhaseId = phase.id;
+      wrap.querySelectorAll(".boss-phase-tab").forEach((tab) => {
+        const on = tab.getAttribute("data-phase") === phase.id;
+        tab.classList.toggle("is-on", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      const stage = document.createElement("div");
+      stage.className = "boss-stage";
+      const detail = document.createElement("p");
+      detail.className = "boss-phase-detail";
+      detail.textContent = phase.detail;
+      const grid = document.createElement("div");
+      grid.className = "boss-grid";
+      phase.groups.forEach((id) => {
+        const group = BOSS_GROUPS.find((item) => item.id === id);
+        if (!group) return;
+        const folded = bossFolded.has(group.id);
+        const row = document.createElement("section");
+        row.className = "boss-row" + (folded ? " is-folded" : "");
+        const title = document.createElement("h2");
+        title.style.color = bossSkillTone(group.id);
+        title.textContent = group.name;
+        const fold = document.createElement("button");
+        fold.type = "button";
+        fold.className = "boss-fold";
+        fold.setAttribute("aria-expanded", folded ? "false" : "true");
+        fold.setAttribute("aria-label", (folded ? "展开" : "收起") + group.name);
+        fold.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        fold.addEventListener("click", () => {
+          const host = fold.closest(".boss-phases");
+          if (bossFolded.has(group.id)) bossFolded.delete(group.id);
+          else bossFolded.add(group.id);
+          saveBossFold();
+          if (host) paintBossStage(host);
+        });
+        const actions = document.createElement("div");
+        actions.className = "boss-orbs";
+        if (folded) actions.setAttribute("aria-hidden", "true");
+        group.skills.forEach((skill) => {
+          const key = "boss:" + group.id + ":" + skill.id;
+          actions.append(makeBossOrb(key, skill.label, () => startCountdown(key, skill.seconds, skill.hold || 0), skill.title, group.id));
+        });
+        row.append(fold, title, actions);
+        grid.append(row);
+      });
+      stage.append(detail, grid);
+      wrap.append(stage);
+      tickTimerLabels();
+    }
+
+    /**
+     * 按战斗阶段展示雕像技能。同一时间只看这一阶段要处理的怪。
      * @returns {HTMLElement}
      */
     function renderBossTimers() {
-      const grid = document.createElement("div");
-      grid.className = "boss-grid";
-      BOSS_GROUPS.forEach((group) => {
-        const row = document.createElement("section");
-        row.className = "boss-row";
-        const title = document.createElement("h2");
-        title.textContent = group.name;
-        const actions = document.createElement("div");
-        actions.className = "timer-actions";
-        group.skills.forEach((skill) => {
-          const key = "boss:" + group.id + ":" + skill.id;
-          actions.append(makeTimerButton(key, skill.label, () => startCountdown(key, skill.seconds, skill.hold || 0), skill.title, true));
+      const wrap = document.createElement("section");
+      wrap.className = "boss-phases";
+      const tabs = document.createElement("div");
+      tabs.className = "boss-phase-tabs";
+      tabs.setAttribute("role", "tablist");
+      tabs.setAttribute("aria-label", "雕像阶段");
+      BOSS_PHASES.forEach((phase) => {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "boss-phase-tab";
+        tab.setAttribute("data-phase", phase.id);
+        tab.setAttribute("role", "tab");
+        tab.textContent = phase.name;
+        tab.title = phase.detail;
+        tab.addEventListener("click", () => {
+          if (bossPhaseId === phase.id) return;
+          bossPhaseId = phase.id;
+          localStorage.setItem(BOSS_PHASE_KEY, bossPhaseId);
+          paintBossStage(wrap);
         });
-        row.append(title, actions);
-        grid.append(row);
+        tabs.append(tab);
       });
-      return grid;
+      wrap.append(tabs);
+      paintBossStage(wrap);
+      return wrap;
     }
 
     /**
@@ -2943,53 +3786,42 @@
     }
 
     /**
-     * 复制冒险岛客户端的组队邀请。战斗里贴进聊天就是 /partyinvite 角色名。
-     * @param {string} name
+     * 复制一段文字，并在按钮上短暂显示结果。
+     * @param {string} text
      * @param {HTMLButtonElement} button
+     * @param {string} idleLabel
+     * @param {(ok: boolean) => void} [onDone]
      */
-    function copyPartyInvite(name, button) {
-      const command = "/partyinvite " + name;
-      const showCopied = () => {
-        button.textContent = "已复制";
+    function copyCommand(text, button, idleLabel, onDone) {
+      const show = (ok) => {
+        button.textContent = ok ? "已复制" : "失败";
+        if (onDone) onDone(ok);
         window.setTimeout(() => {
-          button.textContent = "邀请";
+          button.textContent = idleLabel;
         }, 800);
       };
       const fallback = () => {
         const field = document.createElement("textarea");
-        field.value = command;
+        field.value = text;
         field.setAttribute("readonly", "");
         field.style.position = "fixed";
         field.style.left = "-999px";
         document.body.append(field);
         field.select();
-        const ok = document.execCommand("copy");
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {
+          ok = false;
+        }
         field.remove();
-        button.textContent = ok ? "已复制" : "失败";
-        window.setTimeout(() => {
-          button.textContent = "邀请";
-        }, 800);
+        show(ok);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(command).then(showCopied).catch(fallback);
+        navigator.clipboard.writeText(text).then(() => show(true)).catch(fallback);
         return;
       }
       fallback();
-    }
-
-    /**
-     * 死亡计时旁边的邀请按钮。不进计时状态，避免倒计时刷掉「已复制」。
-     * @param {string} name
-     * @returns {HTMLButtonElement}
-     */
-    function makeInviteButton(name) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "timer-btn";
-      button.textContent = "邀请";
-      button.title = "/partyinvite " + name;
-      button.addEventListener("click", () => copyPartyInvite(name, button));
-      return button;
     }
 
     /**
@@ -2999,8 +3831,9 @@
     function renderTimerRow(person) {
       const row = document.createElement("li");
       row.className = "timer-row";
-      row.style.background = person.bg;
-      row.style.borderColor = person.color;
+      row.style.borderLeftColor = person.color;
+      row.style.setProperty("--job", person.color);
+      row.style.setProperty("--job-bg", person.bg);
       const who = document.createElement("div");
       who.className = "timer-who";
       const code = document.createElement("span");
@@ -3010,7 +3843,7 @@
       tag.className = "job-tag";
       tag.textContent = person.short;
       tag.style.color = person.color;
-      tag.style.background = "#fff";
+      tag.style.background = "color-mix(in srgb, " + person.color + " 12%, #fff)";
       const name = document.createElement("span");
       name.className = "timer-name";
       name.textContent = person.label;
@@ -3019,14 +3852,36 @@
       const actions = document.createElement("div");
       actions.className = "timer-actions";
       const skills = JOB_TIMERS[person.job] || [];
-      skills.forEach((skill) => {
-        actions.append(makeTimerButton(person.id + ":" + skill.id, skill.label, () => startCountdown(person.id + ":" + skill.id, skill.seconds), "", true));
-      });
+      if (skills.length) {
+        const skillBox = document.createElement("div");
+        skillBox.className = "timer-skills";
+        skills.forEach((skill) => {
+          const key = person.id + ":" + skill.id;
+          const orb = makeBossOrb(key, skill.label, () => startCountdown(key, skill.seconds), skill.label + " 冷却 " + formatDuration(skill.seconds), "", JOB_SKILL_COLORS[skill.id] || person.color);
+          orb.classList.add("is-compact");
+          skillBox.append(orb);
+        });
+        actions.append(skillBox);
+      }
+      const markBox = document.createElement("div");
+      markBox.className = "timer-marks";
       STATUS_MARKS.forEach((mark) => {
-        actions.append(makeTimerButton(person.id + ":" + mark.id, mark.label, () => toggleMark(person.id + ":" + mark.id)));
+        const key = person.id + ":" + mark.id;
+        const button = makeTimerButton(key, mark.label, () => {
+          if (mark.id === "dead") toggleDeath(key);
+          else toggleMark(key);
+        });
+        if (mark.id === "dead") {
+          button.dataset.death = "1";
+          button.title = "死亡后最多存活 10 分钟，再点一次取消";
+        }
+        markBox.append(button);
       });
-      const ign = inviteName(person.label);
-      if (ign) actions.append(makeInviteButton(ign));
+      if (!skills.length) {
+        row.classList.add("is-plain");
+        markBox.classList.add("is-only");
+      }
+      actions.append(markBox);
       row.append(who, actions);
       return row;
     }
@@ -3147,7 +4002,7 @@
         role.className = "look-role";
         role.textContent = style.short;
         role.style.color = style.color;
-        role.style.background = "#fff";
+        role.style.background = style.bg;
         look.append(role);
       } else {
         const empty = document.createElement("span");
@@ -3199,6 +4054,22 @@
         confirmMember(member);
       });
       nameLine.append(seat, nameField);
+      if (groups[groupIndex].captainId === member.id) row.classList.add("is-captain");
+      const ign = memberInviteName(member);
+      if (ign) {
+        const invite = document.createElement("button");
+        invite.type = "button";
+        invite.className = "member-invite";
+        invite.textContent = "邀请";
+        invite.title = "/partyinvite " + ign;
+        invite.setAttribute("aria-label", "邀请 " + ign);
+        invite.addEventListener("click", () => {
+          copyCommand("/partyinvite " + ign, invite, "邀请", (ok) => {
+            statusEl.textContent = ok ? "已复制 /partyinvite " + ign : "复制失败";
+          });
+        });
+        row.append(invite);
+      }
       if (shouldShowCheck(member)) {
         nameField.classList.add("has-check");
         const check = document.createElement("button");
@@ -3251,7 +4122,7 @@
         if (member.job) {
           const style = jobStyle(member.job);
           jobSelect.style.color = style.color;
-          jobSelect.style.background = "#fff";
+          jobSelect.style.background = style.bg;
         }
         jobSelect.addEventListener("change", () => {
           member.job = jobSelect.value;
@@ -3333,6 +4204,17 @@
       });
       runPool(pending, 2, (member) => confirmMember(member));
     }
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!captainMenu) return;
+      const target = event.target;
+      if (target instanceof Node && captainMenu.contains(target)) return;
+      if (target instanceof Element && target.closest(".captain-pick")) return;
+      closeCaptainMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeCaptainMenu();
+    });
 
     document.getElementById("refresh-roster").addEventListener("click", () => {
       refreshAllMembers();
