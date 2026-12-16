@@ -1662,7 +1662,7 @@
     ];
 
     /** 每组队长，顺序对应 A 到 E。 */
-    const ROSTER_CAPTAINS = ["Firepoker", "Coldsan", "linzbatman", "HextoHB", "GrisP"];
+    const ROSTER_CAPTAINS = ["Sukio", "HoneySS", "Abys", "XYUX", "CoolCC"];
 
     /**
      * 把这份名单写入 5 组。同一份名单只导入一次，避免之后刷新把自动分组结果清掉。
@@ -1671,7 +1671,7 @@
      */
     function importRosterOnce() {
       const onGithub = location.hostname.endsWith("github.io");
-      const mark = onGithub ? "roster-2026-12-16-local" : "roster-2026-12-15";
+      const mark = onGithub ? "roster-2026-12-16-captains" : "roster-2026-12-15";
       if (localStorage.getItem("online-team-import") === mark) return false;
       groups = createDefaultGroups();
       const seats = groups.flatMap((group) => group.members);
